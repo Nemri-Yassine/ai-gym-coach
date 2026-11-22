@@ -15,6 +15,8 @@ models/*
 !models/.gitkeep
 experiments/**/checkpoints/
 experiments/*_quick/
+experiments/_*.log
+experiments/_pytest_last.txt
 
 # python
 __pycache__/

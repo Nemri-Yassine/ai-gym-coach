@@ -1,0 +1,5 @@
+{
+  "source": "experiments\\20261122_m3_v1_protocol_rescore\\predictions.parquet",
+  "n_boot": 1000,
+  "git_commit": "5b4893f7149cc3632be33c3837c351f1fdb303a6"
+}

@@ -1,0 +1,102 @@
+{
+  "brier_before": 0.1516006345184819,
+  "brier_after": 0.014115955285982626,
+  "method": "platt",
+  "stop_thr": 0.03678098990874729,
+  "slow_thr": 0.03486065357803727,
+  "test_stop": {
+    "n_breakdown_sets": 13,
+    "n_warned": 4,
+    "pct_warned_1plus": 0.3076923076923077,
+    "median_lead_reps": 2.0,
+    "false_alarms_per_session": 1.0,
+    "n_false_alarm_sets": 5,
+    "n_sessions": 5,
+    "threshold": 0.03678098990874729,
+    "h": 2
+  },
+  "test_slow": {
+    "n_breakdown_sets": 13,
+    "n_warned": 5,
+    "pct_warned_1plus": 0.38461538461538464,
+    "median_lead_reps": 3.0,
+    "false_alarms_per_session": 2.2,
+    "n_false_alarm_sets": 11,
+    "n_sessions": 5,
+    "threshold": 0.03486065357803727,
+    "h": 2
+  },
+  "b1_25": {
+    "n_breakdown_sets": 13,
+    "n_warned": 2,
+    "pct_warned_1plus": 0.15384615384615385,
+    "median_lead_reps": 2.0,
+    "false_alarms_per_session": 2.4,
+    "n_false_alarm_sets": 12,
+    "n_sessions": 5,
+    "threshold": 0.25,
+    "h": 2
+  },
+  "selected": {
+    "model_file": "models\\m3v2_lr_V-noPersonal_s42.joblib",
+    "model_stem": "m3v2_lr_V-noPersonal_s42",
+    "family": "lr",
+    "variant": "V-noPersonal",
+    "feature_list": [
+      "speed_rel",
+      "duration_rel",
+      "rom_rel",
+      "vl_t",
+      "slope_speed_rel_3",
+      "slope_speed_rel_5",
+      "delta_speed",
+      "cum_vl",
+      "max_vl_so_far",
+      "n_reps_loss_gt_10",
+      "duration_roll_std_3",
+      "rom_drop_vs_best",
+      "hr_delta_set",
+      "hr_slope_10s",
+      "hr_above_session_min",
+      "hr_recovery_prev",
+      "rest_before_set_s",
+      "session_reps_so_far",
+      "exercise_reps_so_far",
+      "minutes_since_session_start",
+      "rep_idx",
+      "time_since_start",
+      "ex_squats",
+      "ex_lunges",
+      "ex_bicep_curls",
+      "ex_situps",
+      "ex_pushups",
+      "ex_tricep_extensions",
+      "ex_dumbbell_rows",
+      "ex_jumping_jacks",
+      "ex_dumbbell_shoulder_press",
+      "ex_lateral_shoulder_raises",
+      "hr_mask",
+      "has_prev_set"
+    ],
+    "normalisation_stats_path": "data/processed/m3/stats_v2.json",
+    "calibrator": {
+      "type": "platt",
+      "coef": [
+        1.5780443868102698
+      ],
+      "intercept": [
+        -4.756238598520826
+      ]
+    },
+    "thresholds": {
+      "stop": 0.03678098990874729,
+      "slow": 0.03486065357803727
+    },
+    "horizon": 2,
+    "label_rule": "label_v2_persist_20_15",
+    "git_commit": "ec49d1bdb3743bf786e520f82581a9d5525d330a",
+    "calibration_method": "platt",
+    "n_val_positives": 9
+  },
+  "reliability_fig": "C:\\Users\\yassi\\OneDrive\\Bureau\\projet DL BIG DATA\\reports\\figures\\m3v2_reliability.png"
+}

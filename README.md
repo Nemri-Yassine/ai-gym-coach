@@ -59,6 +59,7 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 
 ### Log
 
+- **2026-11-22 · Model 3 v2 fix F0.** Pytest **122 passed, 1 skipped**; committed v2 experiment `config/metrics/status` (+ preds &lt; 5 MB); ignore `experiments/_*.log`.
 - **2026-11-22 · Model 3 v2 steps 5–9.** Platt calibration; stop/slow from val FA budgets; test warned **~31%** (≥1 rep) at ≤1 FA/sess. PolicyV2 gating/hysteresis. Own recording plan + external data notes. Reports: `reports/m3_v2.md`, `reports/m3_v2_benchmark.html`.
 - **2026-11-22 · Model 3 v2 step 4.** Benchmark on label_v2 EW-2 (few positives: macro uses curls+pushups only). Best **lr_V-noPersonal** test macro **0.836 [0.465, 0.957]**; vs B1-trend Δ=+0.36 p(Δ≤0)=0.029; vs C-ex / B1 not significant. RQ2 HR Δ=+0.02 (no); RQ3 personal Δ=−0.02 (no). `vl_next_2` Spearman 0.26 < persistence 0.38. Report: `reports/m3_v2_benchmark.md`.
 - **2026-11-22 · Model 3 v2 step 3.** Causal features v2: trend / HR recovery / session context; Spark `--m3-v2-features` → `data/processed/m3/features_v2.parquet` (**5918** rows: train 2911 / val 825 / test_unseen 1311). Causality tests green.

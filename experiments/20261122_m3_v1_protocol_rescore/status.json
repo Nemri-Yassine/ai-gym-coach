@@ -1,0 +1,17 @@
+{
+  "state": "running",
+  "phase": "evaluate",
+  "done": 6,
+  "total": 6,
+  "pct": 100.0,
+  "elapsed_s": 49.2,
+  "eta_s": 0.0,
+  "best_so_far": {
+    "metric": "risk_auc",
+    "value": 0.7599317672688409,
+    "by": "B5"
+  },
+  "last_update": "2026-11-22T11:35:25",
+  "pid": 19376,
+  "unit_name": "variant"
+}

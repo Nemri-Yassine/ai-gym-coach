@@ -1,0 +1,17 @@
+{
+  "state": "done",
+  "phase": "evaluate",
+  "done": 61,
+  "total": 61,
+  "pct": 100.0,
+  "elapsed_s": 647.0,
+  "eta_s": 0.0,
+  "best_so_far": {
+    "metric": "val_macro_ew_auc",
+    "value": 0.9574468085106383,
+    "by": "hgb:V-noPersonal:seed42:fold-1"
+  },
+  "last_update": "2026-11-22T12:17:53",
+  "pid": 10556,
+  "unit_name": "job"
+}

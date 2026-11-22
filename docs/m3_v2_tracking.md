@@ -14,3 +14,4 @@ One row per step. Updated at the start (`running`) and end (`done`) of each step
 | 7 | done | — | own eval exits with missing-session message | `c50fb08` | Recording plan written |
 | 8 | done | — | Elshafei Zenodo candidate; PERSIST restricted | `c50fb08` | No download without OK |
 | 9 | done | — | reports/m3_v2.md + m3_v2_benchmark.html | `c50fb08` | Honest conclusion: protocol+coach+pipeline |
+| F0 | running | — | — | — | Housekeeping: pytest + commit v2 run results |

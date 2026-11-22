@@ -1,0 +1,10 @@
+{
+  "quick": false,
+  "n_boot": 1000,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "git_commit": "5b4893f7149cc3632be33c3837c351f1fdb303a6"
+}

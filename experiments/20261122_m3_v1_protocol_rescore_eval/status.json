@@ -1,0 +1,17 @@
+{
+  "state": "done",
+  "phase": "evaluate",
+  "done": 9,
+  "total": 9,
+  "pct": 100.0,
+  "elapsed_s": 64.6,
+  "eta_s": 0.0,
+  "best_so_far": {
+    "metric": "val_macro_ew_auc",
+    "value": 0.6643387958093839,
+    "by": "B1"
+  },
+  "last_update": "2026-11-22T11:48:07",
+  "pid": 32400,
+  "unit_name": "model"
+}

@@ -1,0 +1,16 @@
+{
+  "quick": false,
+  "variants": [
+    "V-full",
+    "V-noHR",
+    "V-noPersonal",
+    "V-noEx",
+    "V-speedOnly"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "git_commit": "7de7d154c9beff280ec9dc25bce6114dc27adc9f"
+}

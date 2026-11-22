@@ -1,0 +1,1027 @@
+{
+  "rows": [
+    {
+      "model": "gru_v2_V-full",
+      "family": "gru_v2",
+      "variant": "V-full",
+      "val_macro_ew_auc_mean": 0.7739589016184759,
+      "val_macro_ew_auc_std": 0.03781369169069892,
+      "test_macro_ew_auc": 0.6764286296568027,
+      "test_pooled_ew_auc": 0.7799326957137797,
+      "test_ci": {
+        "estimate": 0.6764286296568027,
+        "ci_low": 0.3122209674383587,
+        "ci_high": 0.8980810032583161,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5478927203065134,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.8049645390070922,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "gru_v2_V-noEx",
+      "family": "gru_v2",
+      "variant": "V-noEx",
+      "val_macro_ew_auc_mean": 0.7357095229435654,
+      "val_macro_ew_auc_std": 0.05076317797872366,
+      "test_macro_ew_auc": 0.6387666096029999,
+      "test_pooled_ew_auc": 0.7097059865391427,
+      "test_ci": {
+        "estimate": 0.6387666096029999,
+        "ci_low": 0.32560091905266875,
+        "ci_high": 0.8729132365844693,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5363984674329502,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7411347517730497,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "gru_v2_V-noHR",
+      "family": "gru_v2",
+      "variant": "V-noHR",
+      "val_macro_ew_auc_mean": 0.8191186276292659,
+      "val_macro_ew_auc_std": 0.011434316342700132,
+      "test_macro_ew_auc": 0.7238628026412326,
+      "test_pooled_ew_auc": 0.8006110520722636,
+      "test_ci": {
+        "estimate": 0.7238628026412326,
+        "ci_low": 0.43895537717205524,
+        "ci_high": 0.897378079005567,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.6551724137931034,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7925531914893617,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "gru_v2_V-noPersonal",
+      "family": "gru_v2",
+      "variant": "V-noPersonal",
+      "val_macro_ew_auc_mean": 0.8428199066496939,
+      "val_macro_ew_auc_std": 0.0164206293289588,
+      "test_macro_ew_auc": 0.6101736365859622,
+      "test_pooled_ew_auc": 0.7615125752745306,
+      "test_ci": {
+        "estimate": 0.6101736365859622,
+        "ci_low": 0.2901665106033252,
+        "ci_high": 0.8626610923516352,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.48275862068965514,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7375886524822695,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "gru_v2_V-speedOnly",
+      "family": "gru_v2",
+      "variant": "V-speedOnly",
+      "val_macro_ew_auc_mean": 0.6797599563557011,
+      "val_macro_ew_auc_std": 0.01933846424533365,
+      "test_macro_ew_auc": 0.7276025108013369,
+      "test_pooled_ew_auc": 0.7641250442791357,
+      "test_ci": {
+        "estimate": 0.7276025108013369,
+        "ci_low": 0.5171453093978624,
+        "ci_high": 0.9150255796834744,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7318007662835249,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.723404255319149,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "hgb_V-full",
+      "family": "hgb",
+      "variant": "V-full",
+      "val_macro_ew_auc_mean": 0.9433230284294113,
+      "val_macro_ew_auc_std": 0.009929736712761263,
+      "test_macro_ew_auc": 0.6625601206488954,
+      "test_pooled_ew_auc": 0.8043747786043217,
+      "test_ci": {
+        "estimate": 0.6625601206488954,
+        "ci_low": 0.39689475950636666,
+        "ci_high": 0.9428136175418783,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5325670498084292,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7925531914893617,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "hgb_V-noEx",
+      "family": "hgb",
+      "variant": "V-noEx",
+      "val_macro_ew_auc_mean": 0.9235012426501789,
+      "val_macro_ew_auc_std": 0.01117592258130958,
+      "test_macro_ew_auc": 0.6723934132224667,
+      "test_pooled_ew_auc": 0.765630534891959,
+      "test_ci": {
+        "estimate": 0.6723934132224667,
+        "ci_low": 0.41360248447204967,
+        "ci_high": 0.9246547821165817,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.582375478927203,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7624113475177305,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "hgb_V-noHR",
+      "family": "hgb",
+      "variant": "V-noHR",
+      "val_macro_ew_auc_mean": 0.9169545978056616,
+      "val_macro_ew_auc_std": 0.005654634845132474,
+      "test_macro_ew_auc": 0.7264102877639195,
+      "test_pooled_ew_auc": 0.8399309245483527,
+      "test_ci": {
+        "estimate": 0.7264102877639195,
+        "ci_low": 0.4836082670603362,
+        "ci_high": 0.9213224879270979,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.6283524904214559,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.824468085106383,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "hgb_V-noPersonal",
+      "family": "hgb",
+      "variant": "V-noPersonal",
+      "val_macro_ew_auc_mean": 0.9475662241619688,
+      "val_macro_ew_auc_std": 0.00902726549020171,
+      "test_macro_ew_auc": 0.6787723159696748,
+      "test_pooled_ew_auc": 0.8084927382217498,
+      "test_ci": {
+        "estimate": 0.6787723159696748,
+        "ci_low": 0.41445941155618576,
+        "ci_high": 0.9451324884792625,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5632183908045978,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7943262411347518,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "hgb_V-speedOnly",
+      "family": "hgb",
+      "variant": "V-speedOnly",
+      "val_macro_ew_auc_mean": 0.8522458628841608,
+      "val_macro_ew_auc_std": 0.009231824356706372,
+      "test_macro_ew_auc": 0.726186109073123,
+      "test_pooled_ew_auc": 0.7921758767268863,
+      "test_ci": {
+        "estimate": 0.726186109073123,
+        "ci_low": 0.5897203212404846,
+        "ci_high": 0.8974758709440206,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7413793103448276,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7109929078014184,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "lr_V-full",
+      "family": "lr",
+      "variant": "V-full",
+      "val_macro_ew_auc_mean": 0.7885070012729587,
+      "val_macro_ew_auc_std": 0.0,
+      "test_macro_ew_auc": 0.8210442651014919,
+      "test_pooled_ew_auc": 0.8273113708820404,
+      "test_ci": {
+        "estimate": 0.8210442651014919,
+        "ci_low": 0.4805311642169022,
+        "ci_high": 0.9547612886288628,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7413793103448276,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.9007092198581561,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "lr_V-noEx",
+      "family": "lr",
+      "variant": "V-noEx",
+      "val_macro_ew_auc_mean": 0.7144935442807783,
+      "val_macro_ew_auc_std": 0.0,
+      "test_macro_ew_auc": 0.6876273742561343,
+      "test_pooled_ew_auc": 0.6820315267445979,
+      "test_ci": {
+        "estimate": 0.6876273742561343,
+        "ci_low": 0.30913907479920383,
+        "ci_high": 0.9235446985446983,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5153256704980842,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.8599290780141844,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "lr_V-noHR",
+      "family": "lr",
+      "variant": "V-noHR",
+      "val_macro_ew_auc_mean": 0.7523186033824332,
+      "val_macro_ew_auc_std": 0.0,
+      "test_macro_ew_auc": 0.7991970326893292,
+      "test_pooled_ew_auc": 0.8313407722281261,
+      "test_ci": {
+        "estimate": 0.7991970326893292,
+        "ci_low": 0.4991845238095239,
+        "ci_high": 0.9532493824301373,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7260536398467433,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.8723404255319149,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "lr_V-noPersonal",
+      "family": "lr",
+      "variant": "V-noPersonal",
+      "val_macro_ew_auc_mean": 0.812511365702855,
+      "val_macro_ew_auc_std": 1.1102230246251565e-16,
+      "test_macro_ew_auc": 0.8359419580989647,
+      "test_pooled_ew_auc": 0.8235476443499823,
+      "test_ci": {
+        "estimate": 0.8359419580989647,
+        "ci_low": 0.464946787174859,
+        "ci_high": 0.9570833333333332,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7605363984674329,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.9113475177304964,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "lr_V-speedOnly",
+      "family": "lr",
+      "variant": "V-speedOnly",
+      "val_macro_ew_auc_mean": 0.6308419712675032,
+      "val_macro_ew_auc_std": 0.0,
+      "test_macro_ew_auc": 0.6852633080622809,
+      "test_pooled_ew_auc": 0.7408342189160468,
+      "test_ci": {
+        "estimate": 0.6852633080622809,
+        "ci_low": 0.39904761904761904,
+        "ci_high": 0.9108966313658408,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5708812260536398,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.799645390070922,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "tcn_V-full",
+      "family": "tcn",
+      "variant": "V-full",
+      "val_macro_ew_auc_mean": 0.8020246105352488,
+      "val_macro_ew_auc_std": 0.014515734542858242,
+      "test_macro_ew_auc": 0.6976440857585391,
+      "test_pooled_ew_auc": 0.7737336167198016,
+      "test_ci": {
+        "estimate": 0.6976440857585391,
+        "ci_low": 0.3673269476318018,
+        "ci_high": 0.9013996164354771,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.5938697318007662,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.8014184397163121,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "tcn_V-noEx",
+      "family": "tcn",
+      "variant": "V-noEx",
+      "val_macro_ew_auc_mean": 0.7383766745468874,
+      "val_macro_ew_auc_std": 0.03407963289677483,
+      "test_macro_ew_auc": 0.6482738240808674,
+      "test_pooled_ew_auc": 0.7349008147360963,
+      "test_ci": {
+        "estimate": 0.6482738240808674,
+        "ci_low": 0.3791042525151279,
+        "ci_high": 0.8934766981632445,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.553639846743295,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7429078014184397,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "tcn_V-noHR",
+      "family": "tcn",
+      "variant": "V-noHR",
+      "val_macro_ew_auc_mean": 0.7874765108807663,
+      "val_macro_ew_auc_std": 0.011370510793297171,
+      "test_macro_ew_auc": 0.8144921333659412,
+      "test_pooled_ew_auc": 0.8144261424017003,
+      "test_ci": {
+        "estimate": 0.8144921333659412,
+        "ci_low": 0.5141900359088355,
+        "ci_high": 0.9425650945042777,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7796934865900383,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.849290780141844,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "tcn_V-noPersonal",
+      "family": "tcn",
+      "variant": "V-noPersonal",
+      "val_macro_ew_auc_mean": 0.8164514760259441,
+      "val_macro_ew_auc_std": 0.024779118325979045,
+      "test_macro_ew_auc": 0.6707732126844379,
+      "test_pooled_ew_auc": 0.8001239815798796,
+      "test_ci": {
+        "estimate": 0.6707732126844379,
+        "ci_low": 0.457259264592934,
+        "ci_high": 0.8926763961398513,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.6340996168582376,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7074468085106382,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "tcn_V-speedOnly",
+      "family": "tcn",
+      "variant": "V-speedOnly",
+      "val_macro_ew_auc_mean": 0.7652300418257866,
+      "val_macro_ew_auc_std": 0.019680864541289107,
+      "test_macro_ew_auc": 0.6443710768729111,
+      "test_pooled_ew_auc": 0.7596528515763372,
+      "test_ci": {
+        "estimate": 0.6443710768729111,
+        "ci_low": 0.48739995652128676,
+        "ci_high": 0.8875762028025135,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.710727969348659,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.5780141843971631,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      },
+      "n_exercises": 2
+    },
+    {
+      "model": "B1",
+      "family": "control",
+      "variant": "B1",
+      "val_macro_ew_auc_mean": null,
+      "val_macro_ew_auc_std": null,
+      "test_macro_ew_auc": 0.6151259476644656,
+      "test_pooled_ew_auc": 0.643420120439249,
+      "test_ci": {
+        "estimate": 0.6151259476644656,
+        "ci_low": 0.4366424232736573,
+        "ci_high": 0.875,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7586206896551724,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.4716312056737588,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      }
+    },
+    {
+      "model": "B1-trend",
+      "family": "control",
+      "variant": "B1-trend",
+      "val_macro_ew_auc_mean": null,
+      "val_macro_ew_auc_std": null,
+      "test_macro_ew_auc": 0.4304128963886851,
+      "test_pooled_ew_auc": 0.4856092809068367,
+      "test_ci": {
+        "estimate": 0.4304128963886851,
+        "ci_low": 0.3333333333333333,
+        "ci_high": 0.7332735855794348,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.4406130268199233,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.42021276595744683,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      }
+    },
+    {
+      "model": "C-ex",
+      "family": "control",
+      "variant": "C-ex",
+      "val_macro_ew_auc_mean": null,
+      "val_macro_ew_auc_std": null,
+      "test_macro_ew_auc": 0.6852836879432624,
+      "test_pooled_ew_auc": 0.802714311016649,
+      "test_ci": {
+        "estimate": 0.6852836879432624,
+        "ci_low": 0.4832163006099734,
+        "ci_high": 0.9329764638346728,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.8333333333333333,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.5372340425531915,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      }
+    },
+    {
+      "model": "C-ex-leaky",
+      "family": "control",
+      "variant": "C-ex-leaky",
+      "val_macro_ew_auc_mean": null,
+      "val_macro_ew_auc_std": null,
+      "test_macro_ew_auc": 0.49686149832884974,
+      "test_pooled_ew_auc": 0.8135626992561106,
+      "test_ci": {
+        "estimate": 0.49686149832884974,
+        "ci_low": 0.16972405372405377,
+        "ci_high": 0.7725538233066315,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.2490421455938697,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.7446808510638298,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      }
+    },
+    {
+      "model": "C-pos",
+      "family": "control",
+      "variant": "C-pos",
+      "val_macro_ew_auc_mean": null,
+      "val_macro_ew_auc_std": null,
+      "test_macro_ew_auc": 0.5130736936496291,
+      "test_pooled_ew_auc": 0.5051363797378676,
+      "test_ci": {
+        "estimate": 0.5130736936496291,
+        "ci_low": 0.2061798215344185,
+        "ci_high": 0.848626755354561,
+        "n": 979,
+        "n_sets": 134
+      },
+      "per_exercise": {
+        "bicep_curls": {
+          "auc": 0.7796934865900382,
+          "n_pos": 9,
+          "n_neg": 58,
+          "n": 67
+        },
+        "pushups": {
+          "auc": 0.24645390070921985,
+          "n_pos": 6,
+          "n_neg": 94,
+          "n": 100
+        }
+      }
+    }
+  ],
+  "paired": {
+    "lr_V-noPersonal_vs_B1-trend": {
+      "estimate_a": 0.7899970294561623,
+      "estimate_b": 0.4304128963886851,
+      "delta": 0.3595841330674773,
+      "ci_low": -0.010228891296484457,
+      "ci_high": 0.54275484644913,
+      "p_delta_le_0": 0.02880658436213992,
+      "n": 972,
+      "n_sets": 139
+    },
+    "lr_V-noPersonal_vs_C-ex": {
+      "estimate_a": 0.7899970294561623,
+      "estimate_b": 0.6852836879432624,
+      "delta": 0.1047133415128999,
+      "ci_low": -0.21438505897312793,
+      "ci_high": 0.36238146100821017,
+      "p_delta_le_0": 0.3477366255144033,
+      "n": 972,
+      "n_sets": 139
+    },
+    "lr_V-noPersonal_vs_B1": {
+      "estimate_a": 0.7899970294561623,
+      "estimate_b": 0.6151259476644656,
+      "delta": 0.17487108179169675,
+      "ci_low": -0.13649770396709335,
+      "ci_high": 0.4185799209292338,
+      "p_delta_le_0": 0.1286008230452675,
+      "n": 972,
+      "n_sets": 139
+    }
+  },
+  "importance": {
+    "hgb": [
+      {
+        "feature": "hr_above_session_min",
+        "importance": 0.1111474813602474
+      },
+      {
+        "feature": "max_vl_so_far",
+        "importance": 0.08525186397526827
+      },
+      {
+        "feature": "time_since_start",
+        "importance": 0.054846335697399565
+      },
+      {
+        "feature": "cum_vl",
+        "importance": 0.03577014002545922
+      },
+      {
+        "feature": "ex_lunges",
+        "importance": 0.02665939261683945
+      },
+      {
+        "feature": "ex_squats",
+        "importance": 0.015530096381160274
+      },
+      {
+        "feature": "rom_drop_vs_best",
+        "importance": 0.015348245135479211
+      },
+      {
+        "feature": "hr_delta_set",
+        "importance": 0.007146753955264651
+      },
+      {
+        "feature": "exercise_reps_so_far",
+        "importance": 0.004218948899800012
+      },
+      {
+        "feature": "ex_pushups",
+        "importance": 0.003964357155846599
+      },
+      {
+        "feature": "speed_rel",
+        "importance": 0.0016184760865612935
+      },
+      {
+        "feature": "hr_slope_10s",
+        "importance": 0.0012002182214948531
+      },
+      {
+        "feature": "ex_tricep_extensions",
+        "importance": 0.000945626477541417
+      },
+      {
+        "feature": "rep_idx",
+        "importance": 0.0008183306055646877
+      },
+      {
+        "feature": "duration_roll_std_3",
+        "importance": 0.0007819603564285238
+      },
+      {
+        "feature": "delta_speed",
+        "importance": 0.00040007274049833617
+      },
+      {
+        "feature": "session_reps_so_far",
+        "importance": 0.00029096199308971117
+      },
+      {
+        "feature": "n_reps_loss_gt_10",
+        "importance": 0.0
+      },
+      {
+        "feature": "rest_before_set_s",
+        "importance": 0.0
+      },
+      {
+        "feature": "minutes_since_session_start",
+        "importance": 0.0
+      }
+    ],
+    "lr": [
+      {
+        "feature": "session_reps_so_far",
+        "coef": -3.2914291897481593
+      },
+      {
+        "feature": "minutes_since_session_start",
+        "coef": 2.9942106152822445
+      },
+      {
+        "feature": "ex_squats",
+        "coef": -1.652706810815088
+      },
+      {
+        "feature": "ex_lunges",
+        "coef": -1.4629320299830864
+      },
+      {
+        "feature": "time_since_start",
+        "coef": -1.446438866368356
+      },
+      {
+        "feature": "ex_bicep_curls",
+        "coef": 1.2058364653390574
+      },
+      {
+        "feature": "exercise_reps_so_far",
+        "coef": 0.8165210078909398
+      },
+      {
+        "feature": "cum_vl",
+        "coef": 0.7955793935589404
+      },
+      {
+        "feature": "ex_dumbbell_shoulder_press",
+        "coef": 0.6494199093062625
+      },
+      {
+        "feature": "has_prev_set",
+        "coef": -0.6321301245235575
+      },
+      {
+        "feature": "ex_pushups",
+        "coef": 0.5786482851721141
+      },
+      {
+        "feature": "hr_mask",
+        "coef": 0.5092323293733486
+      },
+      {
+        "feature": "n_reps_loss_gt_10",
+        "coef": 0.5055948237538179
+      },
+      {
+        "feature": "ex_lateral_shoulder_raises",
+        "coef": 0.5002547351559878
+      },
+      {
+        "feature": "max_vl_so_far",
+        "coef": 0.4455150757042501
+      },
+      {
+        "feature": "rest_before_set_s",
+        "coef": 0.38513042092851396
+      },
+      {
+        "feature": "duration_roll_std_3",
+        "coef": -0.3727348383112244
+      },
+      {
+        "feature": "slope_speed_rel_3",
+        "coef": 0.32236945777416454
+      },
+      {
+        "feature": "hr_delta_set",
+        "coef": 0.3222713541593666
+      },
+      {
+        "feature": "ex_situps",
+        "coef": 0.29095079710577093
+      }
+    ]
+  },
+  "forecast": {
+    "gru_v2": {
+      "spearman": 0.2560830627636225,
+      "mae": 0.12721248857112222,
+      "n": 1033
+    },
+    "tcn": {
+      "spearman": 0.18678667333793364,
+      "mae": 0.13222163694823016,
+      "n": 1033
+    },
+    "persistence": {
+      "spearman": 0.37855975469646735,
+      "mae": 0.5549553920218634,
+      "n": 1033
+    }
+  },
+  "variant_to_v1": {
+    "V-full": "\u2248 B2 (general + HR) / B4 (with personal)",
+    "V-noHR": "\u2248 B5 / B3 (no HR)",
+    "V-noPersonal": "RQ3 ablation",
+    "V-noEx": "cross-exercise generalisation",
+    "V-speedOnly": "\u2248 speed rule features only"
+  },
+  "best": {
+    "model": "lr_V-noPersonal",
+    "family": "lr",
+    "variant": "V-noPersonal",
+    "val_macro_ew_auc_mean": 0.812511365702855,
+    "val_macro_ew_auc_std": 1.1102230246251565e-16,
+    "test_macro_ew_auc": 0.8359419580989647,
+    "test_pooled_ew_auc": 0.8235476443499823,
+    "test_ci": {
+      "estimate": 0.8359419580989647,
+      "ci_low": 0.464946787174859,
+      "ci_high": 0.9570833333333332,
+      "n": 979,
+      "n_sets": 134
+    },
+    "per_exercise": {
+      "bicep_curls": {
+        "auc": 0.7605363984674329,
+        "n_pos": 9,
+        "n_neg": 58,
+        "n": 67
+      },
+      "pushups": {
+        "auc": 0.9113475177304964,
+        "n_pos": 6,
+        "n_neg": 94,
+        "n": 100
+      }
+    },
+    "n_exercises": 2
+  }
+}
