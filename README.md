@@ -47,9 +47,11 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 | 3.5 | Rehearsal + v1.0 tag | ✅ Done · Nov 7, 2026 |
 | — | Final report PDF + week 2–3 slides + v1.1 | ✅ Done · Nov 7, 2026 |
 | M3 v2.0 | Live training tracker (status.json, progress.jsonl, watch_run) | ✅ Done · Nov 22, 2026 |
+| M3 v2.1 | Frozen EW protocol + v1 re-score (macro EW-2) | ✅ Done · Nov 22, 2026 |
 
 ### Log
 
+- **2026-11-22 · Model 3 v2 step 1.** Early-warning protocol frozen in `docs/PLAN.md`. v1 re-scored on `test_unseen`: B1 macro EW-2 **0.664 [0.511, 0.791]** (old pooled 0.751); B4 **0.641 → 0.432**; C-ex-leaky keeps pooled 0.773 but EW-2 **0.383**. Report: `reports/m3_v2_protocol_rescore.md`.
 - **2026-11-22 · Model 3 v2 step 0.** Live run tracker: `status.json` + `progress.jsonl`, `scripts/watch_run.py` (stall warning after 3 min). Tests: pct **50** and eta = elapsed after 2/4 units; `finish(ok=False)` sets `failed`.
 - **2026-11-10 · Week 2 presentation rebuilt around demo videos.** `reports/validation2/AI_Workout_Coach_Week2.html` + `demo/week2/*.mp4` (montage, wrong-button, triceps failure, LOPO side-by-side). Open the HTML from `reports/validation2/` offline. Rebuild: `python scripts/docs/build_week2_deck.py`.
 - **2026-11-10 · Week 2 presentation v2 (story order + Model 2 demo).** 16-slide deck: question → pipeline → station → our data → demo → results → it works → our mistake → why it fails (3 clips) → proof → adaptation → reps/HR → **Model 2 form demo** (EC3D, leave-one-person-out) → numbers → lessons. Demo videos now use the same vote rule as the reported numbers (no more 'No exercise' while the model is 94% sure); ✓/✗ font fixed; 2 new failure clips (lateral, rows). Build: `python scripts/docs/build_week2_deck.py` · videos: `scripts/docs/render_week2_demos.py`, `scripts/docs/render_form_demo.py` · talk notes: `docs/week2_talk.md`.

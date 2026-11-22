@@ -659,3 +659,26 @@ We have no own recordings (injury). Do not ask for or invent them. MM-Fit RGB vi
 MM-Fit has no RPE and no proven session→person map. Personal baselines are **within one session**: for set *k* of an exercise, use sets 1…*k−1* of that exercise in the same session; set 1 has `has_baseline = 0` and falls back to global stats (past data only, no leakage). Every RPE use in steps 2.5–3.4 is dropped or replaced (Spearman vs `set_idx_in_exercise` for Model 3).
 
 **Order:** 2.3 Kafka replay (pose + HR from w20 video / `sw_l_hr`) → 2.4 Models 1–2 on MediaPipe from raw MM-Fit video vs dataset pose (RQ4; sync via generalised `video_sync.py`) → 2.5 Spark rep table + within-session baselines → 2.6 Week 2 package → 3.1 Model 3 sequences (MM-Fit splits, causal features, no RPE) → 3.2 train B1–B5 on train/val/test_unseen (risk AUC, lead time, false alarms, set-index Spearman; HR ablation) → 3.3 coach `--replay` only → 3.4 results + limits → 3.5 rehearsal / `v1.0`. If short on time: keep 2.3, 2.5, 3.1, 3.2, 3.4; shrink 2.4 to w20 and 3.3 to text.
+
+---
+
+### Model 3 v2 evaluation protocol (frozen 2026-11-22)
+
+These definitions are fixed before any Model 3 v2 number is computed. Thresholds and model choices use `val` only (or inner CV folds on train). Never tune, select, or set a threshold on `test_unseen`, `test_seen`, or our own test sessions.
+
+1. **Early-warning target (EW-h)**, horizon h ∈ {1, 2} (h = 2 is the headline):
+   - For a set with breakdown at rep *b*: reps *t* with *b − h ≤ t < b* are **positive**; reps *t < b − h* are **negative**; reps *t ≥ b* are **excluded** (the breakdown already happened, warning is useless).
+   - For a set with no breakdown: all reps are negative.
+   - Reps 0 and 1 are excluded everywhere (they define the speed reference).
+2. **Macro within-exercise AUC (headline metric):** AUC of the EW-2 target computed **per exercise** (only exercises with ≥ 5 positives and ≥ 5 negatives in that split), then the unweighted mean. Also report the pooled AUC, but it is not the headline.
+3. **Set-level metrics at the operating point** (threshold from val, Step 5): % of breakdown sets warned ≥ 1 rep before *b*, median lead (reps), false alarms per session. A false alarm = the first alert in a set fires in a no-breakdown set, or at *t < b − h* in a breakdown set (count at most one per set).
+4. **Uncertainty:** 95 % bootstrap CI, resampling **sets** (1,000 resamples, seed 0). Paired bootstrap for differences (same resampled sets for both models): report Δ and its CI and the fraction of resamples where Δ ≤ 0.
+5. **Controls (must be in every table):**
+   - `C-pos`: logistic regression on **causal** position only: `rep_idx` and `time_since_start` (never `rep_idx / n`: the set length `n` is not known live).
+   - `C-ex`: exercise one-hot + causal position (the old control, made causal).
+   - `B1`: continuous speed-loss score `1 − speed_t / mean(speed_0, speed_1)`.
+   - `B1-trend`: B1 plus slope of speed over the last 3 reps (a stronger rule; logistic regression on 2 features).
+   > The v1 exercise-only control used `rep_idx / (n − 1)`, which uses the future set length. Part of its reported pooled AUC **0.773** came from that leak. v2 tables use the causal controls above.
+6. **Data splits:**
+   - **Official split** (headline, comparable with v1): train = MM-Fit train, model/threshold selection = val, test = `test_unseen`.
+   - **Session-grouped 5-fold CV over all 21 MM-Fit sessions** (secondary, for stabler numbers): `GroupKFold` by session; inside each training fold, hold out 3 sessions as inner val for early stopping / thresholds. Report mean ± std over folds and the pooled-out-of-fold bootstrap CI.

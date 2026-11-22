@@ -21,10 +21,20 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.preprocessing import OneHotEncoder
 
+import pandas as pd
+
 from awc.config import MMFIT_CLASSES, PROCESSED, models_dir
+from awc.evaluation.m3_eval import (
+    PRED_COLUMNS,
+    b1_speed_loss,
+    bootstrap_macro_ew_auc,
+    fit_protocol_controls,
+    macro_within_exercise_auc,
+    pooled_v1_auc,
+)
 from awc.features.fatigue_dataset import FEATURE_COLS, M3_DIR, build_all
 from awc.models.m3_fatigue import M3Model, pad_batch, rule_baseline_alert
-from awc.training.tracking import new_run, save_metrics, seed_everything
+from awc.training.tracking import RunTracker, new_run, save_metrics, seed_everything
 
 IN_DIM = len(FEATURE_COLS) + 2
 SEEDS = (42, 43, 44)
@@ -340,13 +350,62 @@ def _mean_std(values):
     return float(arr.mean()), float(arr.std(ddof=0))
 
 
-def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden"):
+def _rep_rows_from_records(records, scores, model, seed=42, fold=-1):
+    """One prediction row per rep (protocol schema)."""
+    rows = []
+    for r, score in zip(records, scores):
+        score = np.asarray(score, dtype=np.float64)
+        n = int(r["n"])
+        tss = r["X"][:, FEATURE_COLS.index("time_since_start")]
+        for t in range(n):
+            rows.append({
+                "session": r["session"],
+                "exercise": r["exercise"],
+                "set_id": int(r["set_id"]),
+                "rep_idx": int(t),
+                "n_reps": n,
+                "breakdown_i": int(r["breakdown_i"]) if r["breakdown_i"] is not None else -1,
+                "score": float(score[t]) if t < len(score) and np.isfinite(score[t]) else float("nan"),
+                "split": r.get("split", "unused"),
+                "model": model,
+                "seed": int(seed),
+                "fold": int(fold),
+                "speed": float(r["speed"][t]) if t < len(r["speed"]) else float("nan"),
+                "time_since_start": float(tss[t]) if t < len(tss) else float(t),
+            })
+    return rows
+
+
+def _records_all_splits(pack, hr_on):
+    out = []
+    for split in ("train", "val", "test_seen", "test_unseen"):
+        for r in _apply_hr(_records(pack, split), hr_on):
+            nr = dict(r)
+            nr["split"] = split
+            out.append(nr)
+    return out
+
+
+def save_predictions_parquet(run_dir, rows):
+    """Write predictions.parquet with the frozen protocol columns (+ helpers)."""
+    df = pd.DataFrame(rows)
+    for col in PRED_COLUMNS:
+        if col not in df.columns:
+            df[col] = -1 if col in ("seed", "fold") else np.nan
+    path = Path(run_dir) / "predictions.parquet"
+    df.to_parquet(path, index=False)
+    return path
+
+
+def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden", save_preds=False):
     cfg = VARIANTS[name]
     run_name = f"m3_{name.lower()}_v2" + ("_quick" if quick else "")
-    run = new_run(run_name, {"variant": name, **cfg, "quick": quick, "seeds": list(seeds)})
+    run = new_run(run_name, {"variant": name, **cfg, "quick": quick, "seeds": list(seeds), "save_preds": save_preds})
     if cfg["rule"]:
         pack = load_npz("general")
         test = _records(pack, "test_unseen")
+        for r in test:
+            r["split"] = "test_unseen"
         m25 = evaluate_rule(test, drop=0.25)
         m20 = evaluate_rule(test, drop=0.20)
         metrics = {
@@ -360,7 +419,14 @@ def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden")
             "alert_rate_25": m25["alert_rate"],
             "alert_rate_20": m20["alert_rate"],
             "spearman_diagnostics": spearman_diagnostics(test),
+            "run_dir": str(run),
         }
+        if save_preds:
+            all_recs = _records_all_splits(pack, hr_on=True)
+            scores = [b1_speed_loss(r["speed"]) for r in all_recs]
+            rows = _rep_rows_from_records(all_recs, scores, model="B1", seed=42)
+            save_predictions_parquet(run, rows)
+            metrics["predictions"] = str(run / "predictions.parquet")
         save_metrics(run, metrics)
         return metrics
 
@@ -368,11 +434,19 @@ def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden")
     train = _apply_hr(_records(pack, "train"), cfg["hr"])
     val = _apply_hr(_records(pack, "val"), cfg["hr"])
     test = _apply_hr(_records(pack, "test_unseen"), cfg["hr"])
+    for r in train:
+        r["split"] = "train"
+    for r in val:
+        r["split"] = "val"
+    for r in test:
+        r["split"] = "test_unseen"
 
     seed_metrics = []
     best_model = None
     chosen_thresh = 0.7
-    for seed in (seeds if not quick else (42,)):
+    pred_rows = []
+    use_seeds = seeds if not quick else (42,)
+    for seed in use_seeds:
         model = train_model(train, val, epochs=epochs, quick=quick, seed=seed)
         _, val_risks = _predict(model, val)
         thresh = pick_threshold_on_val(val_risks, val, mode=thresh_mode)
@@ -386,6 +460,10 @@ def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden")
         })
         best_model = model
         chosen_thresh = thresh
+        if save_preds:
+            all_recs = _records_all_splits(pack, cfg["hr"])
+            _, risks = _predict(model, all_recs)
+            pred_rows.extend(_rep_rows_from_records(all_recs, risks, model=name, seed=seed))
 
     # aggregate val-tuned
     keys = ["risk_auc", "lead_time", "pct_warned_1plus", "false_alarms", "spearman_set_idx", "spearman_speed_loss"]
@@ -416,6 +494,7 @@ def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden")
         "false_alarms": agg["false_alarms"],
         "spearman_set_idx": agg["spearman_set_idx"],
         "spearman_speed_loss": agg["spearman_speed_loss"],
+        "run_dir": str(run),
     }
     if name == "B4":
         w05 = [r for r in test if r["session"] == "w05"]
@@ -429,8 +508,175 @@ def run_variant(name, quick=False, epochs=30, seeds=SEEDS, thresh_mode="youden")
             "variant": name, "state_dict": best_model.state_dict(),
             "in_dim": IN_DIM, "thresh": chosen_thresh,
         }, out / ckpt_name)
+    if save_preds and pred_rows:
+        save_predictions_parquet(run, pred_rows)
+        metrics["predictions"] = str(run / "predictions.parquet")
     save_metrics(run, metrics)
     return metrics
+
+
+def _feature_table_from_pack(pack):
+    """Per-rep table with speed / time_since_start for protocol controls."""
+    rows = []
+    for split in ("train", "val", "test_seen", "test_unseen"):
+        for r in _records(pack, split):
+            tss = r["X"][:, FEATURE_COLS.index("time_since_start")]
+            n = int(r["n"])
+            for t in range(n):
+                rows.append({
+                    "session": r["session"],
+                    "exercise": r["exercise"],
+                    "set_id": int(r["set_id"]),
+                    "rep_idx": int(t),
+                    "n_reps": n,
+                    "breakdown_i": int(r["breakdown_i"]) if r["breakdown_i"] is not None else -1,
+                    "split": split,
+                    "speed": float(r["speed"][t]),
+                    "time_since_start": float(tss[t]),
+                    "score": np.nan,
+                    "model": "raw",
+                    "seed": 42,
+                    "fold": -1,
+                })
+    return pd.DataFrame(rows)
+
+
+def _fmt_ci(ci):
+    if ci.get("estimate") is None:
+        return "n/a"
+    low = ci.get("ci_low")
+    high = ci.get("ci_high")
+    if low is None or high is None:
+        return f"{ci['estimate']:.3f}"
+    return f"{ci['estimate']:.3f} [{low:.3f}, {high:.3f}]"
+
+
+def rescore_v1_protocol(quick=False, n_boot=1000, seeds=SEEDS):
+    """Retrain B1–B5 with --save-preds semantics and score under the frozen protocol."""
+    from awc.config import REPORTS
+
+    run = new_run(
+        "m3_v1_protocol_rescore" + ("_quick" if quick else ""),
+        {"quick": quick, "n_boot": n_boot, "seeds": list(seeds if not quick else (42,))},
+    )
+    tracker = RunTracker(run, total_units=6, unit_name="variant", tag="m3v1")
+    old_auc = {
+        "B1": 0.751, "B2": 0.729, "B3": 0.689, "B4": 0.641, "B5": 0.760,
+        "C-ex-leaky": 0.773,
+    }
+    try:
+        with tracker:
+            tracker.set_phase("train")
+            frames = []
+            train_metrics = {}
+            use_seeds = (42,) if quick else seeds
+            for name in ("B1", "B2", "B3", "B4", "B5"):
+                m = run_variant(
+                    name, quick=quick, epochs=(1 if quick else 30),
+                    seeds=use_seeds, save_preds=True,
+                )
+                train_metrics[name] = m
+                pred_path = Path(m["run_dir"]) / "predictions.parquet"
+                if pred_path.is_file():
+                    frames.append(pd.read_parquet(pred_path))
+                tracker.unit_done(name, risk_auc=m.get("risk_auc"))
+
+            tracker.set_phase("controls")
+            pack = load_npz("general")
+            feat = _feature_table_from_pack(pack)
+            controls = fit_protocol_controls(feat, h=2)
+            controls.to_parquet(run / "controls_predictions.parquet", index=False)
+            frames.append(controls)
+            tracker.unit_done("controls")
+
+            tracker.set_phase("evaluate")
+            all_preds = pd.concat(frames, ignore_index=True)
+            all_preds.to_parquet(run / "predictions.parquet", index=False)
+
+            rows = []
+            model_names = sorted(all_preds["model"].unique().tolist())
+            for i, model in enumerate(model_names, start=1):
+                g = all_preds[all_preds["model"] == model]
+                test = g[g["split"] == "test_unseen"].copy()
+                if model in ("B2", "B3", "B4", "B5") and "seed" in test.columns:
+                    # mean score across seeds for a single protocol table
+                    keys = ["session", "exercise", "set_id", "rep_idx", "n_reps", "breakdown_i", "split"]
+                    test = (
+                        test.groupby(keys, as_index=False)
+                        .agg(score=("score", "mean"), seed=("seed", "first"), fold=("fold", "first"))
+                    )
+                    test["model"] = model
+                macro = macro_within_exercise_auc(test, h=2)
+                pooled_ew = macro["pooled_auc"]
+                v1 = pooled_v1_auc(test)
+                tracker.log(phase="evaluate", model=model, macro_ew2=macro["macro_auc"])
+                ci = bootstrap_macro_ew_auc(
+                    test, h=2, n=(50 if quick else n_boot), seed=0,
+                )
+                rows.append({
+                    "model": model,
+                    "old_v1_pooled_auc": old_auc.get(model),
+                    "new_v1_pooled_auc": v1,
+                    "macro_ew2_auc": macro["macro_auc"],
+                    "macro_ew2_ci": ci,
+                    "pooled_ew2_auc": pooled_ew,
+                    "per_exercise": macro["per_exercise"],
+                    "n_exercises": macro["n_exercises"],
+                })
+                print(
+                    f"[m3v1] eval {i}/{len(model_names)} {model} "
+                    f"macro_ew2={macro['macro_auc']} {_fmt_ci(ci)}",
+                    flush=True,
+                )
+
+            save_metrics(run, {"variants": train_metrics, "protocol": rows, "old_v1_pooled_auc": old_auc})
+            report = _write_rescore_report(rows, run, quick=quick)
+            tracker.finish(ok=True)
+            return {"run_dir": str(run), "report": str(report), "rows": rows}
+    except Exception:
+        raise
+
+
+def _write_rescore_report(rows, run_dir, quick=False):
+    from awc.config import REPORTS
+
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    path = REPORTS / "m3_v2_protocol_rescore.md"
+    lines = [
+        "# Model 3 v1 re-scored under the v2 early-warning protocol",
+        "",
+        f"Frozen definitions: `docs/PLAN.md` § Model 3 v2 evaluation protocol (2026-11-22).",
+        f"Run folder: `{run_dir}`" + (" · **quick** (not the headline table)" if quick else "") + ".",
+        "",
+        "Headline metric is **macro within-exercise EW-2 AUC** on `test_unseen`.",
+        "The old pooled risk AUC mixes post-breakdown positives and between-exercise differences;",
+        "the v1 exercise-only control also used `rep_idx/(n−1)` (future set length).",
+        "",
+        "| Model | Old pooled risk AUC | Re-scored pooled v1-risk AUC | Macro EW-2 AUC [95% CI] | Pooled EW-2 AUC |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    order = ["B1", "B1-trend", "B2", "B3", "B4", "B5", "C-pos", "C-ex", "C-ex-leaky"]
+    by_name = {r["model"]: r for r in rows}
+    for name in order:
+        r = by_name.get(name)
+        if r is None:
+            continue
+        old = "—" if r["old_v1_pooled_auc"] is None else f"{r['old_v1_pooled_auc']:.3f}"
+        v1 = "—" if r["new_v1_pooled_auc"] is None else f"{r['new_v1_pooled_auc']:.3f}"
+        macro = _fmt_ci(r["macro_ew2_ci"]) if r.get("macro_ew2_ci") else "—"
+        pooled = "—" if r["pooled_ew2_auc"] is None else f"{r['pooled_ew2_auc']:.3f}"
+        lines.append(f"| {name} | {old} | {v1} | {macro} | {pooled} |")
+    lines.extend([
+        "",
+        "## Notes",
+        "",
+        "- `C-ex-leaky` = v1 exercise one-hot + `rep_idx/(n−1)` trained on the v1 risk label (diagnostic).",
+        "- `C-ex` / `C-pos` / `B1-trend` are the frozen causal controls (trained on EW-2, train split only).",
+        "- B2–B5 scores are the mean over seeds when several seeds were trained.",
+        "",
+    ])
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path
 
 
 def main(argv=None):
@@ -441,12 +687,21 @@ def main(argv=None):
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--rebuild", action="store_true")
     p.add_argument("--thresh-mode", choices=["youden", "fa1"], default="youden")
+    p.add_argument("--save-preds", action="store_true", help="write predictions.parquet in the run folder")
+    p.add_argument("--rescore-protocol", action="store_true", help="retrain B1–B5 + controls and score under EW-2")
     args = p.parse_args(argv)
     if args.rebuild or not (M3_DIR / "sets_general.npz").is_file():
         print(build_all(use_form=False), flush=True)
+    if args.rescore_protocol:
+        out = rescore_v1_protocol(quick=args.quick)
+        print(json.dumps({"run_dir": out["run_dir"], "report": out["report"]}, indent=2), flush=True)
+        return
     names = list(VARIANTS) if args.all else [args.variant]
     results = [
-        run_variant(n, quick=args.quick, epochs=args.epochs, thresh_mode=args.thresh_mode)
+        run_variant(
+            n, quick=args.quick, epochs=args.epochs, thresh_mode=args.thresh_mode,
+            save_preds=args.save_preds,
+        )
         for n in names
     ]
     print(json.dumps(results, indent=2), flush=True)
