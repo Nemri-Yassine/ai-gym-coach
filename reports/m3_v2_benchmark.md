@@ -88,3 +88,14 @@ Learned forecast Spearman is **worse** than persistence (target not reached). MA
 - `ex_dumbbell_shoulder_press`: 0.6494199093062625
 - `has_prev_set`: -0.6321301245235575
 
+
+## Calibration and operating point (Step 5)
+
+Selected: `m3v2_lr_V-noPersonal_s42` · calibrator **platt** (val positives=9).
+Brier val: 0.152 → 0.014. Figure: `reports/figures/m3v2_reliability.png`.
+Val-chosen thresholds: stop=0.037 (≤1 FA/sess), slow=0.035 (≤3 FA/sess).
+
+Test @ stop: warned ≥1 rep ahead **31%** of breakdown sets, median lead=2.0, FA/session=1.00.
+B1 @ 25%: warned=15%, FA/session=2.40.
+
+Saved `models/m3v2_selected.json`.

@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 from awc.config import KAFKA_BOOTSTRAP, MMFIT_CLASSES, MODELS, VIDEO_FPS
-from awc.coach.policy import Policy
+from awc.coach.policy import Policy, PolicyV2, load_m3v2_selected
 from awc.coach.voice import Voice
 from awc.features.reps import count_reps
 from awc.features.skeleton import normalize
@@ -92,9 +92,15 @@ def run_replay_offline(session="w20", no_voice=True, max_sets=3):
     m1 = _load_m1()
     m3_pack = _load_m3()
     m3, alert_thresh = (None, 0.7) if m3_pack is None else m3_pack
-    # slow band sits below the val-tuned stop threshold (hardcoded 0.4 was from the old default)
-    slow_thresh = min(0.4, max(0.25, alert_thresh - 0.15))
-    policy = Policy(stop_thresh=alert_thresh, slow_thresh=slow_thresh)
+    selected = load_m3v2_selected()
+    if selected is not None:
+        policy = PolicyV2(selected=selected)
+        alert_thresh = policy.stop_thresh
+        slow_thresh = policy.slow_thresh
+    else:
+        # slow band sits below the val-tuned stop threshold (hardcoded 0.4 was from the old default)
+        slow_thresh = min(0.4, max(0.25, alert_thresh - 0.15))
+        policy = Policy(stop_thresh=alert_thresh, slow_thresh=slow_thresh)
     voice = Voice(enabled=not no_voice)
     all_msgs, all_lat = [], []
     labels = mmfit.load_labels(session)[:max_sets]
@@ -131,8 +137,14 @@ def run_kafka(session="w20", no_voice=True, max_seconds=90, bootstrap=KAFKA_BOOT
     m1 = _load_m1()
     m3_pack = _load_m3()
     m3, alert_thresh = (None, 0.7) if m3_pack is None else m3_pack
-    slow_thresh = min(0.4, max(0.25, alert_thresh - 0.15))
-    policy = Policy(stop_thresh=alert_thresh, slow_thresh=slow_thresh)
+    selected = load_m3v2_selected()
+    if selected is not None:
+        policy = PolicyV2(selected=selected)
+        alert_thresh = policy.stop_thresh
+        slow_thresh = policy.slow_thresh
+    else:
+        slow_thresh = min(0.4, max(0.25, alert_thresh - 0.15))
+        policy = Policy(stop_thresh=alert_thresh, slow_thresh=slow_thresh)
     voice = Voice(enabled=not no_voice)
     producer = make_producer(bootstrap)
     consumer = make_consumer(f"awc-coach-{int(time.time())}", [POSE_TOPIC, HR_TOPIC], bootstrap=bootstrap)

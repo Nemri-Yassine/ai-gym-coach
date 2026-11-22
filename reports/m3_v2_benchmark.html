@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Model 3 v2 benchmark</title>
+<style>
+  :root { --bg:#f7f4ef; --fg:#1a1a1a; --muted:#5c5c5c; --accent:#0b6e4f; --card:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12141a; --fg:#ececec; --muted:#a0a0a0; --accent:#5ec4a0; --card:#1c1f28; }
+  }
+  body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+  h1 { font-size:1.8rem; letter-spacing:-0.02em; }
+  h2 { margin-top:2.5rem; font-size:1.2rem; }
+  p, li { color:var(--muted); line-height:1.5; }
+  table { width:100%; border-collapse:collapse; background:var(--card); font-size:0.9rem; }
+  th, td { padding:0.55rem 0.6rem; text-align:left; border-bottom:1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+  th { font-weight:600; }
+  .bar { height:10px; background:color-mix(in srgb, var(--accent) 25%, transparent); border-radius:2px; }
+  .bar > span { display:block; height:100%; background:var(--accent); border-radius:2px; }
+  .tag { display:inline-block; padding:0.15rem 0.45rem; border:1px solid var(--accent); color:var(--accent); font-size:0.75rem; }
+  code { font-size:0.85em; }
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">Model 3 v2 · EW-2 early warning</p>
+  <h1>Fatigue benchmark</h1>
+  <p>Headline = macro within-exercise EW-2 AUC on MM-Fit <code>test_unseen</code>.
+     label_v2 is rare: macro uses bicep curls + push-ups only. Full story in <code>reports/m3_v2.md</code>.</p>
+
+  <h2>Main results</h2>
+  <table>
+    <thead><tr><th>Model</th><th>Test macro EW-2</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>lr_V-noPersonal (best)</td><td>0.836 [0.465, 0.957]</td><td><div class="bar"><span style="width:84%"></span></div></td></tr>
+      <tr><td>lr_V-full</td><td>0.821 [0.481, 0.955]</td><td><div class="bar"><span style="width:82%"></span></div></td></tr>
+      <tr><td>C-ex (causal)</td><td>0.685 [0.483, 0.933]</td><td><div class="bar"><span style="width:69%"></span></div></td></tr>
+      <tr><td>B1 speed rule</td><td>0.615 [0.437, 0.875]</td><td><div class="bar"><span style="width:62%"></span></div></td></tr>
+      <tr><td>B1-trend</td><td>0.430 [0.333, 0.733]</td><td><div class="bar"><span style="width:43%"></span></div></td></tr>
+      <tr><td>v1 B4 re-scored (label_v1)</td><td>0.432</td><td><div class="bar"><span style="width:43%"></span></div></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Research questions</h2>
+  <ul>
+    <li><strong>RQ2 (HR):</strong> Δ = +0.022 [−0.061, 0.067], p(Δ≤0)=0.38 — does not help.</li>
+    <li><strong>RQ3 (personal):</strong> Δ = −0.015 [−0.069, 0.064], p(Δ≤0)=0.55 — does not help.</li>
+    <li><strong>Operating point:</strong> ~31% breakdown sets warned ≥1 rep ahead at ≤1 FA/session (target 40% missed).</li>
+    <li><strong>Forecast:</strong> GRU Spearman 0.26 &lt; persistence 0.38.</li>
+  </ul>
+
+  <h2>Reliability</h2>
+  <p>Before/after Platt calibration (val). See <code>reports/figures/m3v2_reliability.png</code>.</p>
+  <img src="figures/m3v2_reliability.png" alt="reliability" style="max-width:100%;background:var(--card);padding:0.5rem"/>
+
+  <h2>Conclusion</h2>
+  <p>Protocol + calibrated hysteresis coach + pipeline ready for own data. Learned model does not clearly beat speed dynamics once CIs are honest.</p>
+</main>
+</body>
+</html>
