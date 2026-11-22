@@ -20,4 +20,4 @@ One row per step. Updated at the start (`running`) and end (`done`) of each step
 | F3 | done | `experiments/20261122_m3_fatigue_presence` | **NO-GO** (2 usable: shoulder_press, pushups); curls SNR 0.33; squats med last vl −0.7% | `6de8b8e` | Skip F4 → F5 |
 | F4 | skipped | — | NO-GO from F3 | — | — |
 | F5 | done | `experiments/20261122_m3_own_vl_v2` | own vl_v2 last: triceps −1.35→−0.03, lateral −0.70→0.25; coach family=rule stop=0.20 | `2e9e2f7`/`86ee6e2` | Recording plan updated |
-| F6 | done | — | pytest: **129 passed, 1 skipped**; report Fix round NO-GO | — | `reports/m3_v2.md` + HTML updated |
+| F6 | done | — | pytest: **129 passed, 1 skipped**; report Fix round NO-GO | `c66d29c` | `reports/m3_v2.md` + HTML updated |
