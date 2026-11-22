@@ -1,0 +1,26 @@
+{
+  "n_sets": 17,
+  "median_vl_v2": {
+    "bicep_curls": 0.11588231294749318,
+    "dumbbell_rows": 0.09751842849916825,
+    "dumbbell_shoulder_press": 0.10658974993463666,
+    "jumping_jacks": 0.11405062317277387,
+    "lateral_shoulder_raises": 0.24528276806181315,
+    "pushups": 0.2244462720448398,
+    "situps": -0.06162705691817605,
+    "squats": 0.23449264388050955,
+    "tricep_extensions": -0.030295464026694696
+  },
+  "median_old": {
+    "bicep_curls": -0.1971214355455484,
+    "dumbbell_rows": -0.35361907665546854,
+    "dumbbell_shoulder_press": -0.0200047919634887,
+    "jumping_jacks": -0.021058031232834118,
+    "lateral_shoulder_raises": -0.6979503700004941,
+    "pushups": 0.05627601516770836,
+    "situps": 0.08304920210506717,
+    "squats": 0.2218653164233152,
+    "tricep_extensions": -1.3534232879123567
+  },
+  "replay_n_messages": 16
+}

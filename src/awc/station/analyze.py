@@ -243,11 +243,20 @@ def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
 
     n_reps = 0
     form_score = None
+    vl_v2_last = None
+    coach_risk = None
     t0 = time.perf_counter()
     pose_n = None
     if len(finite) >= 16 and exercise != "non_activity":
         pose_n = normalize(finite)
-        n_reps, _ = count_reps(pose_n, exercise=exercise)
+        n_reps, bounds = count_reps(pose_n, exercise=exercise)
+        if n_reps and bounds:
+            from awc.features.rep_kinematics import compute_set_kinematics
+            kin, _ = compute_set_kinematics(pose_n, bounds, exercise, fps=VIDEO_FPS)
+            ok = [r for r in kin if not r.get("rep_flagged")]
+            if ok and np.isfinite(ok[-1].get("vl_v2", np.nan)):
+                vl_v2_last = float(ok[-1]["vl_v2"])
+                coach_risk = float(max(0.0, ok[-1].get("vl_v2_smooth", ok[-1]["vl_v2"])))
     t_reps = time.perf_counter() - t0
 
     t0 = time.perf_counter()
@@ -288,6 +297,8 @@ def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
         "exercise": exercise,
         "confidence": round(confidence, 3),
         "reps": int(n_reps),
+        "vl_v2_last": None if vl_v2_last is None else round(vl_v2_last, 3),
+        "coach_risk": None if coach_risk is None else round(coach_risk, 3),
         "form_score": None if form_score is None else round(float(form_score), 3),
         "form_shown": bool(show_form),
         "form": form,

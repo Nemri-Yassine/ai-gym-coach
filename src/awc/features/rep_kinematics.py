@@ -225,8 +225,12 @@ def flag_reps(metrics_list):
                 bad = True
             if np.isfinite(m["still_s"]) and m["still_s"] > 1.0:
                 bad = True
-        if np.isfinite(set_med_rom) and np.isfinite(m["rom_v2"]) and m["rom_v2"] < 0.60 * set_med_rom:
-            bad = True
+        if np.isfinite(set_med_rom) and np.isfinite(m["rom_v2"]):
+            if m["rom_v2"] < 0.60 * set_med_rom:
+                bad = True
+            # junk overshoot (camera / end-of-set stretch) — same spirit as partial
+            if m["rom_v2"] > 1.50 * set_med_rom:
+                bad = True
         flags[i] = bad
     return flags
 

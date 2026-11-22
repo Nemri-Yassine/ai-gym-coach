@@ -17,6 +17,7 @@ import torch
 from awc.config import KAFKA_BOOTSTRAP, MMFIT_CLASSES, MODELS, VIDEO_FPS
 from awc.coach.policy import Policy, PolicyV2, load_m3v2_selected
 from awc.coach.voice import Voice
+from awc.features.rep_kinematics import compute_set_kinematics
 from awc.features.reps import count_reps
 from awc.features.skeleton import normalize
 from awc.models.m1_recognition import M1Model
@@ -45,32 +46,68 @@ def _load_m3():
     return model, float(ckpt.get("thresh", 0.7))
 
 
-def _decide_on_set(pose_n, exercise, m3, policy, voice):
+def _risk_from_kinematics(rows, ri, selected=None):
+    """B1-trend on vl_v2 when family=rule; else fall back to vl_v2_smooth."""
+    if ri < 0 or ri >= len(rows):
+        return 0.0
+    row = rows[ri]
+    if row.get("rep_flagged"):
+        return 0.0
+    vl = row.get("vl_v2_smooth", np.nan)
+    if not np.isfinite(vl):
+        vl = row.get("vl_v2", np.nan)
+    if not np.isfinite(vl):
+        return 0.0
+    # B1-trend: add causal slope of last 3 unflagged vl
+    family = (selected or {}).get("family", "rule")
+    if family == "rule":
+        hist = []
+        for j in range(max(0, ri - 2), ri + 1):
+            if rows[j].get("rep_flagged"):
+                continue
+            v = rows[j].get("vl_v2", np.nan)
+            if np.isfinite(v):
+                hist.append(v)
+        slope = 0.0
+        if len(hist) >= 2:
+            slope = float(hist[-1] - hist[0]) / max(len(hist) - 1, 1)
+        risk = float(max(0.0, vl + 0.5 * slope))
+    else:
+        risk = float(max(0.0, vl))
+    return risk
+
+
+def _decide_on_set(pose_n, exercise, m3, policy, voice, selected=None):
     """Run rep loop on one normalized set. Returns messages + model latencies (ms)."""
     count, bounds = count_reps(pose_n, fps=VIDEO_FPS, exercise=exercise)
+    kin, _ = compute_set_kinematics(pose_n, bounds, exercise, fps=VIDEO_FPS)
     set_feats = []
     messages = []
     model_latencies = []
+    use_rule = (selected or {}).get("family", "rule") == "rule"
+    if hasattr(policy, "reset_set"):
+        policy.reset_set()
     for ri, (a, b) in enumerate(bounds):
         t0 = time.perf_counter()
         duration = (b - a) / VIDEO_FPS
         rom = float(np.ptp(pose_n[a:b + 1, 8, 1]))
         speed = rom / max(duration, 1e-3)
         set_feats.append([duration, rom, speed, 0.5, 0.0, 0.0, ri / max(count - 1, 1), ri * duration])
-        risk = 0.0
-        if m3 is not None and len(set_feats) >= 2:
+        risk = _risk_from_kinematics(kin, ri, selected=selected)
+        if not use_rule and m3 is not None and len(set_feats) >= 2:
             x = torch.tensor([set_feats], dtype=torch.float32)
             if x.shape[-1] < 10:
                 x = torch.cat([x, torch.zeros(1, x.shape[1], 10 - x.shape[-1])], dim=-1)
             with torch.no_grad():
                 _f, r = m3(x, torch.tensor([len(set_feats)]))
                 risk = float(r[0, -1])
-        decision = policy.decide(risk=risk)
+        decision = policy.decide(risk=risk, rep_idx=ri)
         dt_ms = (time.perf_counter() - t0) * 1000
         model_latencies.append(dt_ms)
         if decision.type != "none":
             messages.append({
                 "rep": ri, "msg": decision.message, "risk": risk,
+                "vl_v2": kin[ri].get("vl_v2"), "flagged": kin[ri].get("rep_flagged"),
                 "model_latency_ms": dt_ms,
             })
             voice.say(decision.message)
@@ -110,15 +147,17 @@ def run_replay_offline(session="w20", no_voice=True, max_sets=3):
             continue
         pose = np.stack([block[POSE_X].to_numpy(), block[POSE_Y].to_numpy()], axis=-1)
         pose_n = normalize(pose)
-        msgs, lats = _decide_on_set(pose_n, exercise, m3, policy, voice)
+        msgs, lats = _decide_on_set(pose_n, exercise, m3, policy, voice, selected=selected)
         for m in msgs:
             m["set"] = set_id
+            m["exercise"] = exercise
         all_msgs.extend(msgs)
         all_lat.extend(lats)
     voice.close()
     return {
         "session": session,
         "mode": "offline_parquet",
+        "family": (selected or {}).get("family"),
         "messages": all_msgs,
         "median_model_latency_ms": statistics.median(all_lat) if all_lat else None,
         "note": "model-only latency; excludes pose extraction and Kafka",
@@ -205,21 +244,26 @@ def run_kafka(session="w20", no_voice=True, max_seconds=90, bootstrap=KAFKA_BOOT
                 continue
             last_acted_end = b
             t_model0 = time.perf_counter()
-            set_feats = []
-            for ri, (ba, bb) in enumerate(bounds):
-                duration = (bb - ba) / VIDEO_FPS
-                rom = float(np.ptp(pose_n[ba:bb + 1, 8, 1]))
-                speed = rom / max(duration, 1e-3)
-                set_feats.append([duration, rom, speed, 0.5, 0.0, 0.0, ri / max(count - 1, 1), ri * duration])
-            risk = 0.0
-            if m3 is not None and len(set_feats) >= 2:
+            kin, _ = compute_set_kinematics(pose_n, bounds, last_exercise, fps=VIDEO_FPS)
+            ri = count - 1
+            risk = _risk_from_kinematics(kin, ri, selected=selected)
+            use_rule = (selected or {}).get("family", "rule") == "rule"
+            if not use_rule and m3 is not None and ri >= 1:
+                set_feats = []
+                for j, (ba, bb) in enumerate(bounds):
+                    duration = (bb - ba) / VIDEO_FPS
+                    rom = float(np.ptp(pose_n[ba:bb + 1, 8, 1]))
+                    speed = rom / max(duration, 1e-3)
+                    set_feats.append(
+                        [duration, rom, speed, 0.5, 0.0, 0.0, j / max(count - 1, 1), j * duration]
+                    )
                 x = torch.tensor([set_feats], dtype=torch.float32)
                 if x.shape[-1] < 10:
                     x = torch.cat([x, torch.zeros(1, x.shape[1], 10 - x.shape[-1])], dim=-1)
                 with torch.no_grad():
                     _f, r = m3(x, torch.tensor([len(set_feats)]))
                     risk = float(r[0, -1])
-            decision = policy.decide(risk=risk)
+            decision = policy.decide(risk=risk, rep_idx=ri)
             model_ms = (time.perf_counter() - t_model0) * 1000
             now_ms = time.time() * 1000
             frame_idx = min(b, len(frame_ts) - 1)

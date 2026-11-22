@@ -342,6 +342,7 @@ def run_own(use_spark=True, cores="local[2]") -> dict:
     rep_df.to_parquet(OWN_REP_TABLE, index=False)
     # median velocity loss at the last rep per exercise (eval only; skip segmentation_failed)
     last_loss = {}
+    last_loss_v2 = {}
     n_seg_failed = 0
     n_eval_sets = 0
     n_test_sets = 0
@@ -359,14 +360,27 @@ def run_own(use_spark=True, cores="local[2]") -> dict:
         if "segmentation_failed" in usable.columns:
             usable = usable[~usable["segmentation_failed"].astype(bool)]
         if not usable.empty:
-            last = usable.sort_values("rep_idx").groupby(
-                ["person", "session", "set", "exercise"], as_index=False
-            ).tail(1)
-            for ex, g in last.groupby("exercise"):
-                vals = g["velocity_loss"].to_numpy(dtype=np.float64)
-                vals = vals[np.isfinite(vals)]
-                if len(vals):
-                    last_loss[ex] = round(float(np.nanmedian(vals)), 3)
+            rows_legacy, rows_v2 = [], []
+            for _keys, g in usable.groupby(["person", "session", "set", "exercise"]):
+                g = g.sort_values("rep_idx")
+                rows_legacy.append(g.iloc[-1])
+                ok = g[g["rep_flagged"].fillna(0).astype(int) == 0] if "rep_flagged" in g.columns else g
+                if len(ok):
+                    rows_v2.append(ok.iloc[-1])
+            if rows_legacy:
+                last = pd.DataFrame(rows_legacy)
+                for ex, g in last.groupby("exercise"):
+                    vals = g["velocity_loss"].to_numpy(dtype=np.float64)
+                    vals = vals[np.isfinite(vals)]
+                    if len(vals):
+                        last_loss[ex] = round(float(np.nanmedian(vals)), 3)
+            if rows_v2 and "vl_v2" in usable.columns:
+                last2 = pd.DataFrame(rows_v2)
+                for ex, g in last2.groupby("exercise"):
+                    vals = g["vl_v2"].to_numpy(dtype=np.float64)
+                    vals = vals[np.isfinite(vals)]
+                    if len(vals):
+                        last_loss_v2[ex] = round(float(np.nanmedian(vals)), 3)
     summary = {
         "rep_rows": int(len(rep_df)),
         "sets": int(rep_df.groupby(["person", "session", "set"]).ngroups) if len(rep_df) else 0,
@@ -375,6 +389,7 @@ def run_own(use_spark=True, cores="local[2]") -> dict:
         "segmentation_failed_sets": n_seg_failed,
         "people": sorted(rep_df["person"].unique().tolist()) if len(rep_df) else [],
         "median_velocity_loss_last_rep": last_loss,
+        "median_vl_v2_last_unflagged": last_loss_v2,
         "path": str(OWN_REP_TABLE),
     }
     (INTERIM / "own_rep_table_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
