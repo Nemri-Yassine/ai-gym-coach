@@ -687,3 +687,14 @@ These definitions are fixed before any Model 3 v2 number is computed. Thresholds
    - `label_v1` (legacy): first rep with speed drop ≥ threshold vs mean of reps 0–1.
    - `label_v2` (**headline**): breakdown at rep *b* only if velocity loss ≥ 20 % vs the reference **and** it persists (rep *b+1* also ≥ 15 % loss, or *b* is the last rep). Reference = median of reps 0–2 when the set has ≥ 6 reps, else mean of reps 0–1. Single slow reps no longer count.
    - Auxiliary forecast `vl_next_k` (k = 2): velocity loss of rep *t+k* relative to the same reference; available only when *t+k* exists. Features at *t* never see reps > *t*.
+
+### Model 3 v2 fix · F3 decision rule (frozen before running the script)
+
+An exercise is **usable** for Model 3 on MM-Fit if all of the following hold on **train+val only** (test reported once at the end, for information):
+
+1. ≥ 25 % of sets reach `vl_v2 ≥ 15 %` at the last unflagged rep;
+2. the within-set slope of `mcv` vs `rep_idx` is negative in ≥ 65 % of sets (sign test p < 0.01);
+3. SNR = median end-of-set `vl_v2` / within-set CV of `mcv` on reps 2–4 ≥ 1.
+
+**GO** if ≥ 3 exercises are usable → proceed to F4 (re-benchmark on velocity v2).  
+**NO-GO** otherwise → skip F4, go to F5; report: MM-Fit sets are not taken to fatigue; per-rep velocity loss is within measurement noise; MM-Fit cannot train or validate an early-warning model.

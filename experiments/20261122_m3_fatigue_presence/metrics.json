@@ -1,0 +1,8 @@
+{
+  "decision": "NO-GO",
+  "usable": [
+    "dumbbell_shoulder_press",
+    "pushups"
+  ],
+  "out": "C:\\Users\\yassi\\OneDrive\\Bureau\\projet DL BIG DATA\\reports\\m3_fatigue_presence.md"
+}
