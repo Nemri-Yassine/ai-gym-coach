@@ -468,14 +468,168 @@ def run(sessions=None, use_spark=True, cores="local[2]"):
     return summary
 
 
+def add_m3_v2_session_context(rep_df: pd.DataFrame, cores="local[2]", use_spark=True) -> pd.DataFrame:
+    """Session-wide context for Model 3 v2 features (rest, cumulative reps, HR).
+
+    Prefer Spark windows; fall back to pandas. Rest between sets is estimated as
+    the gap between end of previous set and start of this set when wall-clock
+    times are absent: we use 0 for set 1 and a non-negative rolling placeholder
+    of 90 s between successive sets when no timestamp exists (documented).
+    """
+    if rep_df.empty:
+        return rep_df.copy()
+    if use_spark:
+        try:
+            return add_m3_v2_session_context_spark(rep_df, cores=cores)
+        except Exception as exc:  # noqa: BLE001
+            print(f"Spark m3-v2 context failed ({exc}); pandas fallback", flush=True)
+    return add_m3_v2_session_context_pandas(rep_df)
+
+
+def add_m3_v2_session_context_pandas(rep_df: pd.DataFrame) -> pd.DataFrame:
+    df = rep_df.sort_values(["session", "set_idx_in_exercise", "set_id", "rep_idx"]).copy()
+    parts = []
+    for session, sess in df.groupby("session", sort=False):
+        sess = sess.copy()
+        set_keys = (
+            sess.groupby(["exercise", "set_id", "set_idx_in_exercise"], as_index=False)
+            .agg(
+                set_dur=("duration_s", "sum"),
+                hr_first=("hr_end", "first"),
+                hr_last=("hr_end", "last"),
+                hr_mask_set=("hr_mask", "max"),
+            )
+            .sort_values(["set_idx_in_exercise", "set_id"])
+            .reset_index(drop=True)
+        )
+        set_keys["rest_before_set_s"] = 0.0
+        set_keys.loc[1:, "rest_before_set_s"] = 90.0  # no wall clock; fixed rest prior
+        set_keys["hr_session_min"] = float(
+            sess.loc[sess["hr_mask"] > 0, "hr_end"].min()
+        ) if (sess["hr_mask"] > 0).any() else np.nan
+        set_keys["hr_recovery_prev"] = 0.0
+        for i in range(1, len(set_keys)):
+            rest = float(set_keys.loc[i, "rest_before_set_s"])
+            prev_end = set_keys.loc[i - 1, "hr_last"]
+            cur_start = set_keys.loc[i, "hr_first"]
+            if rest > 0 and np.isfinite(prev_end) and np.isfinite(cur_start):
+                set_keys.loc[i, "hr_recovery_prev"] = float(prev_end - cur_start) / rest
+        # minutes since session start at set begin
+        set_keys["minutes_since_session_start"] = (
+            set_keys["set_dur"].cumsum().shift(1).fillna(0.0) / 60.0
+        )
+        merged = sess.merge(
+            set_keys[
+                [
+                    "exercise", "set_id", "set_idx_in_exercise",
+                    "rest_before_set_s", "hr_session_min", "hr_recovery_prev",
+                    "minutes_since_session_start",
+                ]
+            ],
+            on=["exercise", "set_id", "set_idx_in_exercise"],
+            how="left",
+        )
+        parts.append(merged)
+    return pd.concat(parts, ignore_index=True)
+
+
+def add_m3_v2_session_context_spark(rep_df: pd.DataFrame, cores="local[2]") -> pd.DataFrame:
+    from pyspark.sql import functions as F
+    from pyspark.sql.window import Window
+
+    spark = get_spark("awc-m3v2-features", cores=cores)
+    try:
+        sdf = spark.createDataFrame(rep_df)
+        w_set = Window.partitionBy("session", "exercise", "set_id")
+        w_sess = Window.partitionBy("session").orderBy("set_idx_in_exercise", "set_id")
+        w_sess_all = Window.partitionBy("session")
+
+        set_stats = (
+            sdf.groupBy("session", "exercise", "set_id", "set_idx_in_exercise")
+            .agg(
+                F.sum("duration_s").alias("set_dur"),
+                F.first("hr_end", ignorenulls=True).alias("hr_first"),
+                F.last("hr_end", ignorenulls=True).alias("hr_last"),
+                F.max("hr_mask").alias("hr_mask_set"),
+            )
+        )
+        set_stats = set_stats.withColumn(
+            "set_rank",
+            F.row_number().over(Window.partitionBy("session").orderBy("set_idx_in_exercise", "set_id")),
+        )
+        set_stats = set_stats.withColumn(
+            "rest_before_set_s",
+            F.when(F.col("set_rank") == 1, F.lit(0.0)).otherwise(F.lit(90.0)),
+        )
+        set_stats = set_stats.withColumn(
+            "prev_hr_last",
+            F.lag("hr_last").over(Window.partitionBy("session").orderBy("set_idx_in_exercise", "set_id")),
+        )
+        set_stats = set_stats.withColumn(
+            "hr_recovery_prev",
+            F.when(
+                (F.col("rest_before_set_s") > 0)
+                & F.col("prev_hr_last").isNotNull()
+                & F.col("hr_first").isNotNull(),
+                (F.col("prev_hr_last") - F.col("hr_first")) / F.col("rest_before_set_s"),
+            ).otherwise(F.lit(0.0)),
+        )
+        set_stats = set_stats.withColumn(
+            "minutes_since_session_start",
+            F.coalesce(
+                F.sum("set_dur").over(
+                    Window.partitionBy("session")
+                    .orderBy("set_idx_in_exercise", "set_id")
+                    .rowsBetween(Window.unboundedPreceding, -1)
+                ) / F.lit(60.0),
+                F.lit(0.0),
+            ),
+        )
+        hr_min = sdf.filter(F.col("hr_mask") > 0).groupBy("session").agg(
+            F.min("hr_end").alias("hr_session_min")
+        )
+        set_stats = set_stats.join(hr_min, on="session", how="left")
+        out = sdf.join(
+            set_stats.select(
+                "session", "exercise", "set_id", "set_idx_in_exercise",
+                "rest_before_set_s", "hr_recovery_prev", "hr_session_min",
+                "minutes_since_session_start",
+            ),
+            on=["session", "exercise", "set_id", "set_idx_in_exercise"],
+            how="left",
+        )
+        return out.toPandas()
+    finally:
+        spark.stop()
+
+
+def run_m3_v2_features(use_spark=True, cores="local[2]"):
+    """Build ``data/processed/m3/features_v2.parquet`` + ``stats_v2.json``."""
+    from awc.features.fatigue_features_v2 import build_all_features_v2, save_features_v2
+
+    if not REP_TABLE.is_file():
+        raise FileNotFoundError(f"missing {REP_TABLE}; run history first")
+    rep_df = pd.read_parquet(REP_TABLE)
+    enriched = add_m3_v2_session_context(rep_df, cores=cores, use_spark=use_spark)
+    feats = build_all_features_v2(enriched)
+    return save_features_v2(feats)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--sessions", nargs="*", default=None)
     p.add_argument("--no-spark", action="store_true")
     p.add_argument("--cores", default="local[2]")
     p.add_argument("--own", action="store_true", help="build own_rep_table.parquet from interim/own")
+    p.add_argument(
+        "--m3-v2-features",
+        action="store_true",
+        help="build causal Model 3 v2 features parquet via Spark session context",
+    )
     args = p.parse_args(argv)
-    if args.own:
+    if args.m3_v2_features:
+        run_m3_v2_features(use_spark=not args.no_spark, cores=args.cores)
+    elif args.own:
         run_own(use_spark=not args.no_spark, cores=args.cores)
     else:
         run(sessions=args.sessions, use_spark=not args.no_spark, cores=args.cores)
