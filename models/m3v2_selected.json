@@ -1,0 +1,18 @@
+{
+  "family": "rule",
+  "rule": "B1-trend on vl_v2",
+  "reason": "F3 NO-GO: MM-Fit has insufficient measurable fatigue for a trained early-warning model. Coach uses concentric velocity-loss rule on the cleaned signal.",
+  "model_file": null,
+  "model_stem": null,
+  "variant": "B1-trend-vl_v2",
+  "feature_list": ["vl_v2", "vl_v2_smooth", "mcv"],
+  "thresholds": {
+    "stop": 0.20,
+    "slow": 0.20
+  },
+  "threshold_note": "Single alert level: slow==stop (0.20). Refuse a separate slow within 0.05 of stop.",
+  "horizon": 2,
+  "label_rule": "vl_v2_ge_20pct",
+  "git_commit": "6de8b8e",
+  "f3_decision": "NO-GO"
+}
