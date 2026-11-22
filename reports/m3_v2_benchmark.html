@@ -25,12 +25,31 @@
 </head>
 <body>
 <main>
-  <p class="tag">Model 3 v2 · EW-2 early warning</p>
+  <p class="tag">Model 3 v2 · fix round · NO-GO</p>
   <h1>Fatigue benchmark</h1>
-  <p>Headline = macro within-exercise EW-2 AUC on MM-Fit <code>test_unseen</code>.
-     label_v2 is rare: macro uses bicep curls + push-ups only. Full story in <code>reports/m3_v2.md</code>.</p>
+  <p><strong>F3 decision: NO-GO.</strong> After cleaning the per-rep velocity signal,
+     MM-Fit sets show little measurable fatigue. F4 (re-benchmark) was skipped.
+     Full story in <code>reports/m3_v2.md</code> · fatigue table in
+     <code>reports/m3_fatigue_presence.md</code>.</p>
 
-  <h2>Main results</h2>
+  <h2>F3 · within-set velocity loss (train+val, vl_v2)</h2>
+  <table>
+    <thead><tr><th>Exercise</th><th>med last vl</th><th>% ≥15%</th><th>%neg slope</th><th>SNR</th><th>usable</th></tr></thead>
+    <tbody>
+      <tr><td>pushups</td><td>0.105</td><td>39%</td><td>83%</td><td>1.15</td><td>yes</td></tr>
+      <tr><td>dumbbell_shoulder_press</td><td>0.084</td><td>28%</td><td>77%</td><td>1.22</td><td>yes</td></tr>
+      <tr><td>bicep_curls</td><td>0.032</td><td>32%</td><td>51%</td><td>0.33</td><td>no</td></tr>
+      <tr><td>squats</td><td>−0.007</td><td>0%</td><td>48%</td><td>−0.13</td><td>no</td></tr>
+      <tr><td>lunges</td><td>−0.174</td><td>5%</td><td>58%</td><td>−0.78</td><td>no</td></tr>
+    </tbody>
+  </table>
+  <p>Need ≥3 usable exercises for GO. Got 2 → NO-GO. Coach uses rule B1-trend on <code>vl_v2</code> (stop=0.20).</p>
+
+  <h2>Before / after signal (example)</h2>
+  <p>F1 diagnostics plots: <code>reports/figures/m3_signal/</code>. Example push-up set after cleaning:</p>
+  <img src="figures/m3_fatigue/survived_pushups_w01_set4.png" alt="vl_v2 example" style="max-width:100%;background:var(--card);padding:0.5rem"/>
+
+  <h2>Main results (v2 round — superseded; tiny N)</h2>
   <table>
     <thead><tr><th>Model</th><th>Test macro EW-2</th><th></th></tr></thead>
     <tbody>
