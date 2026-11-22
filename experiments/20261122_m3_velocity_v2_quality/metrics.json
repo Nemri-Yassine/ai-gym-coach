@@ -1,0 +1,106 @@
+{
+  "n_exercises": 10,
+  "out": "C:\\Users\\yassi\\OneDrive\\Bureau\\projet DL BIG DATA\\reports\\m3_velocity_v2_quality.md",
+  "rows": [
+    {
+      "exercise": "bicep_curls",
+      "n_sets": 37,
+      "pct_flagged": 0.007894736842105263,
+      "cv_old": 0.14251230239303214,
+      "cv_mcv": 0.09600073134560659,
+      "sc_old": 0.5714285714285714,
+      "sc_mcv": 0.6666666666666666,
+      "focus": true
+    },
+    {
+      "exercise": "dumbbell_rows",
+      "n_sets": 40,
+      "pct_flagged": 0.0,
+      "cv_old": 0.03269618001108317,
+      "cv_mcv": 0.06114011287924816,
+      "sc_old": 0.6666666666666666,
+      "sc_mcv": 0.6333333333333333,
+      "focus": false
+    },
+    {
+      "exercise": "dumbbell_shoulder_press",
+      "n_sets": 39,
+      "pct_flagged": 0.0158311345646438,
+      "cv_old": 0.03423708259604213,
+      "cv_mcv": 0.06852791955750945,
+      "sc_old": 0.6,
+      "sc_mcv": 0.6666666666666666,
+      "focus": false
+    },
+    {
+      "exercise": "jumping_jacks",
+      "n_sets": 35,
+      "pct_flagged": 0.0,
+      "cv_old": 0.023151454931496333,
+      "cv_mcv": 0.04888904708121704,
+      "sc_old": 0.6666666666666666,
+      "sc_mcv": 0.6666666666666666,
+      "focus": false
+    },
+    {
+      "exercise": "lateral_shoulder_raises",
+      "n_sets": 35,
+      "pct_flagged": 0.0,
+      "cv_old": 0.030315065018192755,
+      "cv_mcv": 0.055255727898510854,
+      "sc_old": 0.6,
+      "sc_mcv": 0.6666666666666666,
+      "focus": false
+    },
+    {
+      "exercise": "lunges",
+      "n_sets": 38,
+      "pct_flagged": 0.0,
+      "cv_old": 0.11918481215863515,
+      "cv_mcv": 0.1988964305435449,
+      "sc_old": 1.0,
+      "sc_mcv": 0.75,
+      "focus": true
+    },
+    {
+      "exercise": "pushups",
+      "n_sets": 41,
+      "pct_flagged": 0.0026246719160104987,
+      "cv_old": 0.05674090148487484,
+      "cv_mcv": 0.09196811676854315,
+      "sc_old": 0.75,
+      "sc_mcv": 0.6666666666666666,
+      "focus": true
+    },
+    {
+      "exercise": "situps",
+      "n_sets": 39,
+      "pct_flagged": 0.007936507936507936,
+      "cv_old": 0.02887042943023358,
+      "cv_mcv": 0.055110416661672865,
+      "sc_old": 0.6666666666666666,
+      "sc_mcv": 0.7142857142857143,
+      "focus": false
+    },
+    {
+      "exercise": "squats",
+      "n_sets": 40,
+      "pct_flagged": 0.0,
+      "cv_old": 0.04259857754119394,
+      "cv_mcv": 0.05841217218790054,
+      "sc_old": 0.6666666666666666,
+      "sc_mcv": 0.6666666666666666,
+      "focus": true
+    },
+    {
+      "exercise": "tricep_extensions",
+      "n_sets": 40,
+      "pct_flagged": 0.0026109660574412533,
+      "cv_old": 0.04426454333244072,
+      "cv_mcv": 0.07120490957809583,
+      "sc_old": 0.6,
+      "sc_mcv": 0.6666666666666666,
+      "focus": false
+    }
+  ]
+}

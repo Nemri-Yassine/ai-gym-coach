@@ -15,4 +15,5 @@ One row per step. Updated at the start (`running`) and end (`done`) of each step
 | 8 | done | — | Elshafei Zenodo candidate; PERSIST restricted | `c50fb08` | No download without OK |
 | 9 | done | — | reports/m3_v2.md + m3_v2_benchmark.html | `c50fb08` | Honest conclusion: protocol+coach+pipeline |
 | F0 | done | — | pytest: 122 passed, 1 skipped | `5e47aef` | Committed v2 config/metrics/status + preds &lt;5MB |
-| F1 | done | `experiments/20261122_m3_signal_diagnostics` | curls rep0/1 off 54%/62%; lunges sign-change 0.84; median end loss ≈0 | (this commit) | 60 plots; PCA-per-rep is the root cause |
+| F1 | done | `experiments/20261122_m3_signal_diagnostics` | curls rep0/1 off 54%/62%; lunges sign-change 0.84; median end loss ≈0 | `16a2027` | 60 plots; PCA-per-rep is the root cause |
+| F2 | done | `experiments/20261122_m3_velocity_v2_quality` | curls CV 0.143→0.096; squats/pushups/lunges gate FAIL (sign-change ≈0.67–0.75); flagged ~0–1.3% | — | Fixed geometry + MCV + flags; gate partial; see `reports/m3_velocity_v2_quality.md` |

@@ -56,9 +56,13 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 | M3 v2.7 | Own-data eval stub + recording plan | ✅ Done · Nov 22, 2026 |
 | M3 v2.8 | External fatigue data survey | ✅ Done · Nov 22, 2026 |
 | M3 v2.9 | Report + HTML benchmark page | ✅ Done · Nov 22, 2026 |
+| M3 F0 | Fix round: pytest + commit v2 run artifacts | ✅ Done · Nov 22, 2026 |
+| M3 F1 | Speed signal diagnostics | ✅ Done · Nov 22, 2026 |
+| M3 F2 | Velocity v2 (fixed signal, MCV, flags, lunges) | ✅ Done · Nov 22, 2026 |
 
 ### Log
 
+- **2026-11-22 · Model 3 v2 fix F2.** Velocity v2: fixed geometric signal + concentric MCV + first/partial flags + lunge per-leg; Spark/pandas rep table columns `mcv`/`vl_v2`/…. Quality gate partial (curls CV **0.143→0.096**; squats/pushups/lunges sign-change still ≈0.67–0.75). Report: `reports/m3_velocity_v2_quality.md`.
 - **2026-11-22 · Model 3 v2 fix F1.** Speed diagnostics: curls/squats/pushups/lunges have high rep0–1 outlier rates; lunges Δspeed sign-change **0.84**; median end-of-set loss ≈ 0. Table + 60 plots: `reports/m3_signal_diagnostics.md`.
 - **2026-11-22 · Model 3 v2 fix F0.** Pytest **122 passed, 1 skipped**; committed v2 experiment `config/metrics/status` (+ preds &lt; 5 MB); ignore `experiments/_*.log`.
 - **2026-11-22 · Model 3 v2 steps 5–9.** Platt calibration; stop/slow from val FA budgets; test warned **~31%** (≥1 rep) at ≤1 FA/sess. PolicyV2 gating/hysteresis. Own recording plan + external data notes. Reports: `reports/m3_v2.md`, `reports/m3_v2_benchmark.html`.

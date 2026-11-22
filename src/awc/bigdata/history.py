@@ -27,6 +27,7 @@ from awc.config import (
 )
 from awc.data import mmfit
 from awc.data.own_manifest import load_manifest
+from awc.features.rep_kinematics import compute_set_kinematics
 from awc.features.reps import count_reps, movement_signal, rep_boundaries
 from awc.features.skeleton import normalize
 from awc.features.sync import POSE_X, POSE_Y, session_split
@@ -42,8 +43,14 @@ REP_COLUMNS = [
     "duration_s", "rom", "mean_speed", "form_score",
     "hr_mean", "hr_end", "hr_rise", "hr_mask",
 ]
+# Velocity v2 columns (fixed geometric signal + concentric MCV). Kept next to legacy.
+REP_COLUMNS_V2 = [
+    "mcv", "pcv", "conc_s", "ecc_s", "rom_v2", "still_s",
+    "rep_flagged", "leg", "vl_v2", "vl_v2_smooth", "mcv_pair",
+]
+REP_COLUMNS_ALL = REP_COLUMNS + REP_COLUMNS_V2
 
-OWN_REP_COLUMNS = REP_COLUMNS + [
+OWN_REP_COLUMNS = REP_COLUMNS_ALL + [
     "person", "set", "speed_rel_first2", "velocity_loss",
     "reps_truth", "segmentation_failed", "use",
 ]
@@ -130,6 +137,7 @@ def build_rep_rows_for_session(session_id, synced_df: pd.DataFrame, rf_pack=None
         else:
             hr_mask_set = int(np.nanmax(hr_mask_col) > 0) if len(hr_mask_col) else 0
         hr_start = float(hr[np.isfinite(hr)][0]) if np.isfinite(hr).any() else np.nan
+        kin, _sig = compute_set_kinematics(pose_norm, bounds, exercise, fps=VIDEO_FPS)
         for rep_idx, (a, b) in enumerate(bounds):
             duration_s, rom, speed = _rom_and_duration(pose_norm, a, b)
             seg_hr = hr[a:b + 1] if b < len(hr) else hr[a:]
@@ -137,6 +145,7 @@ def build_rep_rows_for_session(session_id, synced_df: pd.DataFrame, rf_pack=None
             hr_mean = float(np.mean(seg_hr)) if len(seg_hr) else np.nan
             hr_end = float(seg_hr[-1]) if len(seg_hr) else np.nan
             hr_rise = (hr_end - hr_start) if np.isfinite(hr_end) and np.isfinite(hr_start) else np.nan
+            k = kin[rep_idx] if rep_idx < len(kin) else {}
             rows.append({
                 "source": "mmfit",
                 "user": session_id,  # unknown person map; session is its own history key (unused for primary baseline)
@@ -155,8 +164,19 @@ def build_rep_rows_for_session(session_id, synced_df: pd.DataFrame, rf_pack=None
                 "hr_end": hr_end,
                 "hr_rise": hr_rise,
                 "hr_mask": hr_mask_set,
+                "mcv": k.get("mcv", np.nan),
+                "pcv": k.get("pcv", np.nan),
+                "conc_s": k.get("conc_s", np.nan),
+                "ecc_s": k.get("ecc_s", np.nan),
+                "rom_v2": k.get("rom_v2", np.nan),
+                "still_s": k.get("still_s", np.nan),
+                "rep_flagged": int(bool(k.get("rep_flagged", False))),
+                "leg": k.get("leg", "") or "",
+                "vl_v2": k.get("vl_v2", np.nan),
+                "vl_v2_smooth": k.get("vl_v2_smooth", np.nan),
+                "mcv_pair": k.get("mcv_pair", np.nan),
             })
-    return pd.DataFrame(rows, columns=REP_COLUMNS)
+    return pd.DataFrame(rows, columns=REP_COLUMNS_ALL)
 
 
 def build_own_rep_rows(manifest_rows=None, rf_pack=None) -> pd.DataFrame:
@@ -211,6 +231,7 @@ def build_own_rep_rows(manifest_rows=None, rf_pack=None) -> pd.DataFrame:
         hr_mask_set = int(np.nanmax(hr_m) > 0) if len(hr_m) else 0
         hr_start = float(hr_g[np.isfinite(hr_g)][0]) if np.isfinite(hr_g).any() else np.nan
         session_date = session.split("_")[0] if "_" in session else session
+        kin, _sig = compute_set_kinematics(pose_norm, bounds, exercise, fps=VIDEO_FPS)
         set_reps = []
         for rep_idx, (a, b) in enumerate(bounds):
             duration_s, rom, speed = _rom_and_duration(pose_norm, a, b)
@@ -219,6 +240,7 @@ def build_own_rep_rows(manifest_rows=None, rf_pack=None) -> pd.DataFrame:
             hr_mean = float(np.mean(seg_hr)) if len(seg_hr) else np.nan
             hr_end = float(seg_hr[-1]) if len(seg_hr) else np.nan
             hr_rise = (hr_end - hr_start) if np.isfinite(hr_end) and np.isfinite(hr_start) else np.nan
+            k = kin[rep_idx] if rep_idx < len(kin) else {}
             set_reps.append({
                 "source": "own",
                 "user": person,
@@ -237,6 +259,17 @@ def build_own_rep_rows(manifest_rows=None, rf_pack=None) -> pd.DataFrame:
                 "hr_end": hr_end,
                 "hr_rise": hr_rise,
                 "hr_mask": hr_mask_set,
+                "mcv": k.get("mcv", np.nan),
+                "pcv": k.get("pcv", np.nan),
+                "conc_s": k.get("conc_s", np.nan),
+                "ecc_s": k.get("ecc_s", np.nan),
+                "rom_v2": k.get("rom_v2", np.nan),
+                "still_s": k.get("still_s", np.nan),
+                "rep_flagged": int(bool(k.get("rep_flagged", False))),
+                "leg": k.get("leg", "") or "",
+                "vl_v2": k.get("vl_v2", np.nan),
+                "vl_v2_smooth": k.get("vl_v2_smooth", np.nan),
+                "mcv_pair": k.get("mcv_pair", np.nan),
                 "person": person,
                 "set": set_n,
                 "speed_rel_first2": np.nan,
@@ -365,7 +398,7 @@ def build_rep_table(sessions=None, use_spark=True) -> pd.DataFrame:
         frames.append(build_rep_rows_for_session(sid, df, rf_pack=rf_pack))
         print(f"{sid}: {len(frames[-1])} reps", flush=True)
     if not frames:
-        return pd.DataFrame(columns=REP_COLUMNS)
+        return pd.DataFrame(columns=REP_COLUMNS_ALL)
     return pd.concat(frames, ignore_index=True)
 
 
@@ -444,6 +477,18 @@ def add_baselines_spark(rep_df: pd.DataFrame, cores="local[2]") -> pd.DataFrame:
         spark.stop()
 
 
+def _v2_flag_summary(rep_df: pd.DataFrame) -> dict:
+    """Per-exercise counts and % flagged (velocity v2)."""
+    if rep_df.empty or "rep_flagged" not in rep_df.columns:
+        return {}
+    out = {}
+    for ex, g in rep_df.groupby("exercise"):
+        n = int(len(g))
+        n_flag = int(g["rep_flagged"].fillna(0).astype(int).sum())
+        out[ex] = {"n_reps": n, "n_flagged": n_flag, "pct_flagged": float(n_flag / n) if n else 0.0}
+    return out
+
+
 def run(sessions=None, use_spark=True, cores="local[2]"):
     PROCESSED.mkdir(parents=True, exist_ok=True)
     rep_df = build_rep_table(sessions=sessions, use_spark=use_spark)
@@ -457,14 +502,20 @@ def run(sessions=None, use_spark=True, cores="local[2]"):
     else:
         bases = add_within_session_baselines(rep_df)
     bases.to_parquet(BASELINES, index=False)
+    flag_summary = _v2_flag_summary(rep_df)
     summary = {
         "rep_rows": int(len(rep_df)),
         "baseline_rows": int(len(bases)),
         "sessions": sorted(rep_df["session"].unique().tolist()) if len(rep_df) else [],
         "has_baseline_rate": float(bases["has_baseline"].mean()) if len(bases) else 0.0,
+        "v2_flagged_by_exercise": flag_summary,
     }
     (PROCESSED / "rep_table_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2), flush=True)
+    if flag_summary:
+        print("velocity v2 flagged % by exercise:", flush=True)
+        for ex, st in sorted(flag_summary.items()):
+            print(f"  {ex}: {st['pct_flagged']:.1%} ({st['n_flagged']}/{st['n_reps']})", flush=True)
     return summary
 
 
