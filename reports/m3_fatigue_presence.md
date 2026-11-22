@@ -8,7 +8,7 @@ Rule (frozen in `docs/PLAN.md`): usable if ≥25% sets with last `vl_v2`≥15%, 
 
 | Exercise | n | med last vl | IQR | %≥10% | %≥15% | %≥20% | med slope | %neg slope | p | CV2–4 | SNR | usable |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
-| bicep_curls | 37 | 0.032 | [-0.108,0.163] | 35% | 32% | 16% | -0.0013 | 51% | 0.5 | 0.096 | 0.33 | no |
+| bicep_curls | 37 | 0.032 | [-0.108,0.163] | 35% | 32% | 16% | 0.0015 | 49% | 0.629 | 0.096 | 0.33 | no |
 | dumbbell_rows | 40 | 0.033 | [-0.058,0.093] | 25% | 15% | 5% | -0.0077 | 78% | 0.00034 | 0.061 | 0.55 | no |
 | dumbbell_shoulder_press | 39 | 0.084 | [-0.036,0.156] | 41% | 28% | 13% | -0.0138 | 77% | 0.000533 | 0.069 | 1.22 | yes |
 | jumping_jacks | 35 | 0.004 | [-0.055,0.067] | 17% | 6% | 6% | 0.0070 | 37% | 0.955 | 0.049 | 0.09 | no |
@@ -17,7 +17,7 @@ Rule (frozen in `docs/PLAN.md`): usable if ≥25% sets with last `vl_v2`≥15%, 
 | pushups | 41 | 0.105 | [0.034,0.248] | 56% | 39% | 34% | -0.0109 | 83% | 1.27e-05 | 0.092 | 1.15 | yes |
 | situps | 39 | 0.087 | [-0.028,0.178] | 41% | 31% | 23% | -0.6942 | 64% | 0.0541 | 0.055 | 1.58 | no |
 | squats | 40 | -0.007 | [-0.090,0.050] | 10% | 0% | 0% | 0.0050 | 48% | 0.682 | 0.058 | -0.13 | no |
-| tricep_extensions | 40 | 0.003 | [-0.096,0.122] | 35% | 22% | 15% | -0.0036 | 68% | 0.0192 | 0.071 | 0.04 | no |
+| tricep_extensions | 40 | 0.003 | [-0.096,0.122] | 35% | 22% | 15% | -0.0034 | 65% | 0.0403 | 0.071 | 0.04 | no |
 
 ## Test (information only)
 
@@ -36,18 +36,22 @@ Rule (frozen in `docs/PLAN.md`): usable if ≥25% sets with last `vl_v2`≥15%, 
 
 ## Across-set fatigue (train+val)
 
-| Exercise | median ref_mcv(set k)/set1 | median ΔHR start (rough) |
-|---|---:|---:|
-| bicep_curls | 1.000 | -1.10 |
-| dumbbell_rows | 1.000 | -1.14 |
-| dumbbell_shoulder_press | 1.000 | 0.58 |
-| jumping_jacks | 1.000 | -1.37 |
-| lateral_shoulder_raises | 1.000 | -3.44 |
-| lunges | 1.000 | 0.38 |
-| pushups | 1.000 | -1.40 |
-| situps | 1.000 | -1.91 |
-| squats | 1.000 | 0.06 |
-| tricep_extensions | 1.000 | -5.14 |
+Starting speed of set k (median MCV of its first unflagged reps from rep 1) divided by the same for set 1 of that exercise in the same session, sets k ≥ 2 only. CI: 1,000 bootstrap resamples of sessions. Sign test: ratio < 1 more often than chance. ΔHR: HR at the first rep of set k minus set 1 (bpm). Not part of the frozen GO/NO-GO rule.
+
+| Exercise | pairs | sessions | median set k / set 1 | 95% CI | later sets ≥5% slower | p (ratio<1) | median ΔHR start |
+|---|---:|---:|---:|---|---:|---:|---:|
+| dumbbell_shoulder_press | 26 | 13 | 0.916 | [0.781, 1.094] | 50% | 0.423 | +0.3 |
+| bicep_curls | 24 | 12 | 0.936 | [0.892, 1.057] | 54% | 0.154 | +7.1 |
+| situps | 28 | 13 | 0.961 | [0.926, 1.047] | 46% | 0.425 | -5.8 |
+| pushups | 28 | 13 | 0.962 | [0.917, 1.032] | 43% | 0.172 | -1.7 |
+| jumping_jacks | 24 | 11 | 0.962 | [0.927, 1.034] | 38% | 0.154 | +9.6 |
+| tricep_extensions | 27 | 13 | 0.964 | [0.730, 1.091] | 48% | 0.5 | -8.5 |
+| squats | 27 | 13 | 1.017 | [0.900, 1.077] | 37% | 0.779 | +8.2 |
+| dumbbell_rows | 27 | 13 | 1.031 | [0.979, 1.079] | 11% | 0.939 | +1.3 |
+| lunges | 25 | 13 | 1.051 | [0.999, 1.131] | 20% | 0.993 | +9.5 |
+| lateral_shoulder_raises | 23 | 11 | 1.057 | [0.983, 1.119] | 13% | 0.895 | -8.6 |
+
+*Fixed 2026-11-22: the first version also counted set 1 against itself (ratio 1), which pulled every median to exactly 1.000, and took HR differences across unrelated sessions.*
 
 ## Old label sanity vs vl_v2
 

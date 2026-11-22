@@ -66,6 +66,7 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 
 ### Log
 
+- **2026-11-22 · Model 3 F3 across-set fix.** The across-set table counted set 1 against itself (every median 1.000) and mixed HR across sessions. Fixed: later sets start 4–8 % slower for shoulder press / curls / push-ups, but every 95 % CI (sessions bootstrap) includes 1.0, lowest p = 0.15. NO-GO unchanged. Test `tests/test_m3_across_set.py`.
 - **2026-11-22 · Model 3 v2 fix F6.** Report: Fix round **NO-GO** on MM-Fit; deliverables = clean velocity + protocol + rule coach + to-failure recording plan. Pytest **129 passed, 1 skipped**. `reports/m3_v2.md`.
 - **2026-11-22 · Model 3 v2 fix F5.** Own `vl_v2`: triceps last-rep **−1.35 → −0.03**, lateral **−0.70 → 0.25**. Coach uses **rule** B1-trend on `vl_v2` (stop=slow=0.20). Recording plan: to-failure sets. `reports/m3_own_vl_v2.md`.
 - **2026-11-22 · Model 3 v2 fix F3.** Fatigue presence **NO-GO**: only 2 usable exercises (shoulder press, push-ups); most med last `vl_v2` ≈ 0 and SNR &lt; 1. Skip F4. Report: `reports/m3_fatigue_presence.md`.

@@ -182,15 +182,49 @@ def across_set_fatigue(df: pd.DataFrame) -> pd.DataFrame:
         if len(sets) < 2:
             continue
         sets.sort()
-        ref1 = sets[0][1]
-        for idx, ref, hr0 in sets:
+        _, ref1, hr1 = sets[0]
+        # Set 1 is the reference itself (ratio 1 by definition): only sets k ≥ 2 are rows,
+        # otherwise the median is pulled to exactly 1.000.
+        for k, (idx, ref, hr0) in enumerate(sets[1:], start=2):
             rows.append({
-                "session": sess, "exercise": ex, "set_idx": idx,
+                "session": sess, "exercise": ex, "set_idx": idx, "set_k": k,
                 "ref_mcv": ref,
                 "ref_mcv_rel_set1": ref / ref1 if np.isfinite(ref1) and ref1 > 0 else np.nan,
                 "hr_start": hr0,
+                "hr_start_minus_set1": hr0 - hr1 if np.isfinite(hr0) and np.isfinite(hr1) else np.nan,
             })
     return pd.DataFrame(rows)
+
+
+def summarize_across(across: pd.DataFrame, n_boot=1000, seed=0) -> list[dict]:
+    """Per exercise: median speed ratio set k / set 1 (k ≥ 2), 95 % CI by resampling
+    sessions, share of later sets ≥ 5 % slower, sign test (ratio < 1), median ΔHR start."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for ex, g in across.groupby("exercise"):
+        g = g[np.isfinite(g["ref_mcv_rel_set1"])]
+        if g.empty:
+            continue
+        r = g["ref_mcv_rel_set1"].to_numpy()
+        by_sess = [s["ref_mcv_rel_set1"].to_numpy() for _, s in g.groupby("session")]
+        boots = []
+        for _ in range(n_boot):
+            pick = rng.integers(0, len(by_sess), len(by_sess))
+            boots.append(np.median(np.concatenate([by_sess[i] for i in pick])))
+        n_slower = int(np.sum(r < 1))
+        out.append({
+            "exercise": ex,
+            "n_pairs": int(len(r)),
+            "n_sessions": int(g["session"].nunique()),
+            "median_ratio": float(np.median(r)),
+            "ci_low": float(np.percentile(boots, 2.5)),
+            "ci_high": float(np.percentile(boots, 97.5)),
+            "frac_slower_5pct": float(np.mean(r < 0.95)),
+            "sign_p": float(binomtest(n_slower, len(r), 0.5, alternative="greater").pvalue),
+            "median_dhr_start": float(np.nanmedian(g["hr_start_minus_set1"]))
+            if np.isfinite(g["hr_start_minus_set1"]).any() else np.nan,
+        })
+    return out
 
 
 def label_sanity(df: pd.DataFrame, n_examples=3):
@@ -290,6 +324,7 @@ def main():
         tracker.unit_done("test_info", n_ex=len(rows_te))
 
         across = across_set_fatigue(df_tv)
+        across_summary = summarize_across(across) if len(across) else []
         tracker.unit_done("across_set", n=len(across))
 
         sanity = label_sanity(df_tv)
@@ -336,16 +371,24 @@ def main():
         )
 
     # across-set
-    lines += ["", "## Across-set fatigue (train+val)", ""]
+    lines += ["", "## Across-set fatigue (train+val)", "",
+              "Starting speed of set k (median MCV of its first unflagged reps from rep 1) divided by "
+              "the same for set 1 of that exercise in the same session, sets k ≥ 2 only. "
+              "CI: 1,000 bootstrap resamples of sessions. Sign test: ratio < 1 more often than chance. "
+              "ΔHR: HR at the first rep of set k minus set 1 (bpm). Not part of the frozen GO/NO-GO rule.",
+              ""]
     if len(across):
-        rel = across.groupby("exercise")["ref_mcv_rel_set1"].median()
-        hr_by = across.groupby("exercise")["hr_start"].apply(
-            lambda s: float(np.nanmedian(np.diff(s))) if len(s) > 1 else np.nan
-        )
-        lines.append("| Exercise | median ref_mcv(set k)/set1 | median ΔHR start (rough) |")
-        lines.append("|---|---:|---:|")
-        for ex in sorted(rel.index):
-            lines.append(f"| {ex} | {rel[ex]:.3f} | {hr_by.get(ex, np.nan):.2f} |")
+        lines.append("| Exercise | pairs | sessions | median set k / set 1 | 95% CI | later sets ≥5% slower | p (ratio<1) | median ΔHR start |")
+        lines.append("|---|---:|---:|---:|---|---:|---:|---:|")
+        for s in sorted(across_summary, key=lambda x: x["median_ratio"]):
+            lines.append(
+                f"| {s['exercise']} | {s['n_pairs']} | {s['n_sessions']} | {s['median_ratio']:.3f} | "
+                f"[{s['ci_low']:.3f}, {s['ci_high']:.3f}] | {s['frac_slower_5pct']:.0%} | "
+                f"{s['sign_p']:.3g} | {s['median_dhr_start']:+.1f} |"
+            )
+        lines += ["", "*Fixed 2026-11-22: the first version also counted set 1 against itself "
+                  "(ratio 1), which pulled every median to exactly 1.000, and took HR differences "
+                  "across unrelated sessions.*"]
     else:
         lines.append("(no multi-set data)")
 
@@ -395,6 +438,7 @@ def main():
         "train_val": rows_tv,
         "test_unseen": rows_te,
         "label_sanity": sanity,
+        "across_set": across_summary,
     }
     OUT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     save_metrics(run, {"decision": decision, "usable": usable, "out": str(OUT_MD)})

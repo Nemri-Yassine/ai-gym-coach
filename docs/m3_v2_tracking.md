@@ -21,3 +21,4 @@ One row per step. Updated at the start (`running`) and end (`done`) of each step
 | F4 | skipped | — | NO-GO from F3 | — | — |
 | F5 | done | `experiments/20261122_m3_own_vl_v2` | own vl_v2 last: triceps −1.35→−0.03, lateral −0.70→0.25; coach family=rule stop=0.20 | `2e9e2f7`/`86ee6e2` | Recording plan updated |
 | F6 | done | — | pytest: **129 passed, 1 skipped**; report Fix round NO-GO | `c66d29c` | `reports/m3_v2.md` + HTML updated |
+| F3-fix | done | `experiments/20261122_m3_fatigue_presence` | across-set: set 1 no longer counted against itself; medians 0.92–1.06, every 95 % CI includes 1.0 | (this commit) | NO-GO unchanged; `tests/test_m3_across_set.py` |
