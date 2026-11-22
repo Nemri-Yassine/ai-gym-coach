@@ -14,4 +14,5 @@ One row per step. Updated at the start (`running`) and end (`done`) of each step
 | 7 | done | — | own eval exits with missing-session message | `c50fb08` | Recording plan written |
 | 8 | done | — | Elshafei Zenodo candidate; PERSIST restricted | `c50fb08` | No download without OK |
 | 9 | done | — | reports/m3_v2.md + m3_v2_benchmark.html | `c50fb08` | Honest conclusion: protocol+coach+pipeline |
-| F0 | running | — | — | — | Housekeeping: pytest + commit v2 run results |
+| F0 | done | — | pytest: 122 passed, 1 skipped | `5e47aef` | Committed v2 config/metrics/status + preds &lt;5MB |
+| F1 | done | `experiments/20261122_m3_signal_diagnostics` | curls rep0/1 off 54%/62%; lunges sign-change 0.84; median end loss ≈0 | (this commit) | 60 plots; PCA-per-rep is the root cause |
