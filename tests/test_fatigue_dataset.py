@@ -9,11 +9,13 @@ from awc.config import PROCESSED
 from awc.features.fatigue_dataset import (
     M3_DIR,
     breakdown_index,
+    breakdown_index_v2,
     build_set_records,
     features_are_causal,
     fatigue_labels,
     normalize_records,
     risk_labels,
+    vl_next_k,
 )
 
 
@@ -76,6 +78,35 @@ def test_features_are_causal():
     x[:, 6] = [0, 1 / 3, 2 / 3, 1]
     x[:, 7] = [0, 1, 2, 3]
     assert features_are_causal({"X": x})
+
+
+def test_robust_breakdown_ignores_single_slow_rep():
+    # one slow rep at index 3, then recovers → not a breakdown under v2
+    speeds = [1.0, 1.0, 1.0, 0.70, 1.0, 1.0, 1.0]
+    assert breakdown_index(speeds, speed_drop=0.20) == 3  # v1 still fires
+    assert breakdown_index_v2(speeds) is None
+    # persistence: slow at 3 and 4 → breakdown at 3
+    persist = [1.0, 1.0, 1.0, 0.70, 0.80, 0.95, 0.95]
+    assert breakdown_index_v2(persist) == 3
+    # last-rep exception: slow only on the final rep counts
+    last = [1.0, 1.0, 1.0, 1.0, 0.70]
+    assert breakdown_index_v2(last) == 4
+
+
+def test_vl_next_k_nan_at_tail_and_causal():
+    speeds = np.array([1.0, 1.0, 0.95, 0.90, 0.80, 0.70], dtype=np.float64)
+    y = vl_next_k(speeds, k=2)
+    assert len(y) == 6
+    assert np.isnan(y[-1]) and np.isnan(y[-2])
+    assert np.isfinite(y[0]) and np.isfinite(y[3])
+    # value at t uses only speed[t+k], never anything beyond
+    y2 = vl_next_k(speeds, k=2)
+    speeds_future = speeds.copy()
+    speeds_future[-1] = 0.1
+    y3 = vl_next_k(speeds_future, k=2)
+    # positions 0..3 look at t+2 ≤ 5; changing last rep can affect y[3] only (t+2=5)
+    assert np.allclose(y2[:3], y3[:3], equal_nan=True)
+    assert y3[3] != y2[3] or np.isnan(y2[3])
 
 
 @pytest.mark.data

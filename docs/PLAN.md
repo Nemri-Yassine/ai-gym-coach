@@ -682,3 +682,8 @@ These definitions are fixed before any Model 3 v2 number is computed. Thresholds
 6. **Data splits:**
    - **Official split** (headline, comparable with v1): train = MM-Fit train, model/threshold selection = val, test = `test_unseen`.
    - **Session-grouped 5-fold CV over all 21 MM-Fit sessions** (secondary, for stabler numbers): `GroupKFold` by session; inside each training fold, hold out 3 sessions as inner val for early stopping / thresholds. Report mean ± std over folds and the pooled-out-of-fold bootstrap CI.
+
+7. **Breakdown labels (Model 3 v2):**
+   - `label_v1` (legacy): first rep with speed drop ≥ threshold vs mean of reps 0–1.
+   - `label_v2` (**headline**): breakdown at rep *b* only if velocity loss ≥ 20 % vs the reference **and** it persists (rep *b+1* also ≥ 15 % loss, or *b* is the last rep). Reference = median of reps 0–2 when the set has ≥ 6 reps, else mean of reps 0–1. Single slow reps no longer count.
+   - Auxiliary forecast `vl_next_k` (k = 2): velocity loss of rep *t+k* relative to the same reference; available only when *t+k* exists. Features at *t* never see reps > *t*.

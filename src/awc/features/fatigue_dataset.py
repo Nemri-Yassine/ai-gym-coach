@@ -3,9 +3,17 @@
 Normalisations: general (global train z-score) vs personal (within-session baseline
 from step 2.5, fallback to global when has_baseline = 0).
 
-Labels: fatigue = rep_idx/(n-1); breakdown = speed drop ≥ threshold vs first-2-rep
-mean (form_score is an optional extra, off by default — EC3D RF does not carry to MM-Fit);
-risk = 1 from breakdown_i − horizon through the end of the set (once broken, stay "stop").
+Labels
+------
+- ``label_v1`` / ``breakdown_index`` (legacy): first rep with speed drop ≥ threshold
+  vs mean of reps 0–1 (optional form gate, off by default).
+- ``label_v2`` / ``breakdown_index_v2`` (**headline**): robust breakdown — speed loss
+  ≥ 20 % vs the reference **and** it persists (rep b+1 also ≥ 15 % loss, or b is the
+  last rep). Reference speed = median of reps 0–2 when the set has ≥ 6 reps, else
+  mean of reps 0–1. Single slow reps (pause / hesitation) no longer count.
+- ``vl_next_k`` (auxiliary forecast): velocity loss of rep t+k relative to the same
+  reference; NaN when t+k does not exist. The model at t may only use reps ≤ t.
+
 Features at rep t use only reps ≤ t (causal). form_score remains an *input* with its mask.
 """
 from __future__ import annotations
@@ -26,6 +34,7 @@ FEATURE_COLS = [
     "rep_frac", "time_since_start",
 ]
 MASK_COLS = ["form_mask", "hr_feat_mask"]
+SPEED_DROP_GRID = (0.15, 0.20, 0.25)
 
 
 def _split_of(session: str) -> str:
@@ -35,8 +44,39 @@ def _split_of(session: str) -> str:
     return "unused"
 
 
+def speed_reference(speeds):
+    """Reference speed for velocity-loss labels.
+
+    Sets with ≥ 6 reps: median of reps 0–2. Shorter sets: mean of reps 0–1.
+    """
+    speeds = np.asarray(speeds, dtype=np.float64)
+    n = len(speeds)
+    if n < 2:
+        return np.nan
+    if n >= 6:
+        ref = np.nanmedian(speeds[:3])
+    else:
+        ref = np.nanmean(speeds[:2])
+    if not np.isfinite(ref) or ref <= 0:
+        return np.nan
+    return float(ref)
+
+
+def velocity_loss(speeds, ref=None):
+    """vl_t = 1 − speed_t / ref. Same length as speeds; NaN where speed or ref bad."""
+    speeds = np.asarray(speeds, dtype=np.float64)
+    if ref is None:
+        ref = speed_reference(speeds)
+    out = np.full(len(speeds), np.nan, dtype=np.float64)
+    if not np.isfinite(ref) or ref <= 0:
+        return out
+    ok = np.isfinite(speeds)
+    out[ok] = 1.0 - speeds[ok] / float(ref)
+    return out
+
+
 def breakdown_index(speeds, form_scores=None, speed_drop=0.20, form_thresh=0.5, use_form=False):
-    """First rep index where speed dropped ≥ speed_drop vs mean of first 2.
+    """label_v1: first rep where speed dropped ≥ speed_drop vs mean of first 2.
 
     use_form=False (default): speed only. EC3D-trained Model 2 does not carry over to
     MM-Fit, so form_score must not define the label. When use_form=True, also fire if
@@ -56,6 +96,53 @@ def breakdown_index(speeds, form_scores=None, speed_drop=0.20, form_thresh=0.5, 
         if speed_hit or form_hit:
             return int(i)
     return None
+
+
+def breakdown_index_v2(
+    speeds,
+    speed_drop=0.20,
+    persist_drop=0.15,
+):
+    """label_v2 (headline): robust breakdown with persistence.
+
+    Breakdown at rep b only if velocity loss ≥ ``speed_drop`` (default 20 %)
+    **and** it persists: either b is the last rep, or rep b+1 also has loss
+    ≥ ``persist_drop`` (default 15 %). Reference = ``speed_reference(speeds)``.
+    Scanning starts at rep 2 (reps 0–1 define / help the reference).
+    """
+    speeds = np.asarray(speeds, dtype=np.float64)
+    n = len(speeds)
+    if n < 3:
+        return None
+    vl = velocity_loss(speeds)
+    for i in range(2, n):
+        if not np.isfinite(vl[i]) or vl[i] < speed_drop:
+            continue
+        if i == n - 1:
+            return int(i)
+        if np.isfinite(vl[i + 1]) and vl[i + 1] >= persist_drop:
+            return int(i)
+    return None
+
+
+def vl_next_k(speeds, k=2, ref=None):
+    """Forecast target: velocity loss of rep t+k. NaN on the last k reps.
+
+    Causal: the value at t is a property of future speed, never used as a
+    feature at t. Labels never read reps beyond t+k for this target.
+    """
+    speeds = np.asarray(speeds, dtype=np.float64)
+    k = int(k)
+    n = len(speeds)
+    out = np.full(n, np.nan, dtype=np.float64)
+    if n == 0 or k < 1:
+        return out
+    if ref is None:
+        ref = speed_reference(speeds)
+    vl = velocity_loss(speeds, ref=ref)
+    for t in range(n - k):
+        out[t] = vl[t + k]
+    return out
 
 
 def risk_labels(n, breakdown_i, horizon=2):
@@ -78,8 +165,20 @@ def fatigue_labels(n):
     return (np.arange(n, dtype=np.float32) / float(n - 1))
 
 
-def build_set_records(rep_df: pd.DataFrame, base_df: pd.DataFrame, speed_drop=0.20, use_form=False):
-    """List of set dicts with raw features and labels (before normalisation)."""
+def build_set_records(
+    rep_df: pd.DataFrame,
+    base_df: pd.DataFrame,
+    speed_drop=0.20,
+    use_form=False,
+    label_version="v1",
+):
+    """List of set dicts with raw features and labels (before normalisation).
+
+    ``label_version``:
+      - ``v1``: ``breakdown_i`` = label_v1 (legacy). Also stores ``breakdown_i_v2``.
+      - ``v2``: ``breakdown_i`` = label_v2 (headline). Also stores ``breakdown_i_v1``.
+    Both versions always compute ``vl_next_2``.
+    """
     base_key = base_df.set_index(["session", "exercise", "set_id"])
     records = []
     for (session, exercise, set_id), g in rep_df.groupby(["session", "exercise", "set_id"]):
@@ -96,7 +195,9 @@ def build_set_records(rep_df: pd.DataFrame, base_df: pd.DataFrame, speed_drop=0.
         hr_mask = g["hr_mask"].to_numpy(dtype=np.float64)
         time_since = np.cumsum(duration) - duration
         rep_frac = np.arange(n, dtype=np.float64) / max(n - 1, 1)
-        bd = breakdown_index(speed, form, speed_drop=speed_drop, use_form=use_form)
+        bd_v1 = breakdown_index(speed, form, speed_drop=speed_drop, use_form=use_form)
+        bd_v2 = breakdown_index_v2(speed, speed_drop=speed_drop)
+        bd = bd_v2 if label_version == "v2" else bd_v1
         feats = np.column_stack([
             duration, rom, speed, form, hr_end, hr_rise, rep_frac, time_since,
         ]).astype(np.float32)
@@ -129,10 +230,17 @@ def build_set_records(rep_df: pd.DataFrame, base_df: pd.DataFrame, speed_drop=0.
             "fatigue": fatigue_labels(n),
             "risk": risk_labels(n, bd),
             "breakdown_i": bd,
+            "breakdown_i_v1": bd_v1,
+            "breakdown_i_v2": bd_v2,
+            "label_v1": bd_v1,
+            "label_v2": bd_v2,
+            "vl_next_2": vl_next_k(speed, k=2).astype(np.float32),
+            "vl_t": velocity_loss(speed).astype(np.float32),
             "has_baseline": has_baseline,
             "personal": personal,
             "raw_speed": speed.astype(np.float32),
             "n": n,
+            "label_version": label_version,
         })
     return records
 
@@ -190,6 +298,13 @@ def normalize_records(records, mode="general", stats=None):
     return out, stats
 
 
+def _bd_to_arr(records, key="breakdown_i"):
+    return np.array(
+        [-1 if r.get(key) is None else int(r[key]) for r in records],
+        dtype=np.int32,
+    )
+
+
 def save_dataset(records, stats, out_dir=M3_DIR, name="general"):
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"sets_{name}.npz"
@@ -201,15 +316,18 @@ def save_dataset(records, stats, out_dir=M3_DIR, name="general"):
         "set_idx_in_exercise": np.array([r["set_idx_in_exercise"] for r in records], dtype=np.int32),
         "split": np.array([r["split"] for r in records], dtype=object),
         "has_baseline": np.array([r["has_baseline"] for r in records], dtype=np.int32),
-        "breakdown_i": np.array(
-            [-1 if r["breakdown_i"] is None else r["breakdown_i"] for r in records], dtype=np.int32,
-        ),
+        "breakdown_i": _bd_to_arr(records, "breakdown_i"),
+        "breakdown_i_v1": _bd_to_arr(records, "breakdown_i_v1"),
+        "breakdown_i_v2": _bd_to_arr(records, "breakdown_i_v2"),
         "X": np.array([r["X"] for r in records], dtype=object),
         "masks": np.array([r["masks"] for r in records], dtype=object),
         "fatigue": np.array([r["fatigue"] for r in records], dtype=object),
         "risk": np.array([r["risk"] for r in records], dtype=object),
+        "vl_next_2": np.array([r.get("vl_next_2", np.full(r["n"], np.nan)) for r in records], dtype=object),
+        "vl_t": np.array([r.get("vl_t", np.full(r["n"], np.nan)) for r in records], dtype=object),
         "raw_speed": np.array([r["raw_speed"] for r in records], dtype=object),
         "feature_cols": np.array(FEATURE_COLS),
+        "label_version": np.array([r.get("label_version", "v1") for r in records], dtype=object),
     }
     np.savez_compressed(path, **payload)
     (out_dir / f"stats_{name}.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
@@ -218,12 +336,12 @@ def save_dataset(records, stats, out_dir=M3_DIR, name="general"):
     return path, counts
 
 
-def breakdown_stats(records):
+def breakdown_stats(records, key="breakdown_i"):
     """Per-exercise: n sets, breakdown rate, median breakdown rep index."""
     rows = []
     for ex in sorted({r["exercise"] for r in records}):
         subset = [r for r in records if r["exercise"] == ex]
-        bds = [r["breakdown_i"] for r in subset if r["breakdown_i"] is not None]
+        bds = [r[key] for r in subset if r.get(key) is not None]
         rate = len(bds) / max(len(subset), 1)
         med = float(np.median(bds)) if bds else None
         rows.append({
@@ -235,18 +353,48 @@ def breakdown_stats(records):
     return rows
 
 
-def build_all(speed_drop=0.20, use_form=False):
+def sensitivity_breakdown_stats(rep_df, base_df, drops=SPEED_DROP_GRID):
+    """Breakdown rate per exercise for speed-drop thresholds 15 / 20 / 25 % (label_v1)."""
+    out = {"by_drop": {}, "label_v2": None}
+    for drop in drops:
+        raw = build_set_records(rep_df, base_df, speed_drop=float(drop), use_form=False, label_version="v1")
+        out["by_drop"][f"{int(round(drop * 100))}pct"] = breakdown_stats(raw, key="breakdown_i_v1")
+    raw_v2 = build_set_records(rep_df, base_df, speed_drop=0.20, use_form=False, label_version="v2")
+    out["label_v2"] = breakdown_stats(raw_v2, key="breakdown_i_v2")
+    out["rule"] = {
+        "label_v1": "first rep with speed loss ≥ drop vs mean(reps 0–1)",
+        "label_v2": (
+            "speed loss ≥ 20% vs ref AND persists (b+1 ≥ 15% or b last); "
+            "ref = median(reps 0–2) if n≥6 else mean(reps 0–1)"
+        ),
+    }
+    return out
+
+
+def build_all(speed_drop=0.20, use_form=False, label_version="v1"):
     rep_df = pd.read_parquet(REP_TABLE)
     base_df = pd.read_parquet(BASELINES)
-    raw = build_set_records(rep_df, base_df, speed_drop=speed_drop, use_form=use_form)
-    stats_rows = breakdown_stats(raw)
+    sens = sensitivity_breakdown_stats(rep_df, base_df)
     (M3_DIR).mkdir(parents=True, exist_ok=True)
+    (M3_DIR / "breakdown_stats_v2.json").write_text(json.dumps(sens, indent=2), encoding="utf-8")
+
+    raw = build_set_records(
+        rep_df, base_df, speed_drop=speed_drop, use_form=use_form, label_version=label_version,
+    )
+    stats_rows = breakdown_stats(raw)
     (M3_DIR / "breakdown_stats.json").write_text(json.dumps(stats_rows, indent=2), encoding="utf-8")
     for row in stats_rows:
         print(
             f"{row['exercise']}: sets={row['n_sets']} "
             f"breakdown_rate={row['breakdown_rate']:.3f} "
             f"median_bd_rep={row['median_breakdown_rep']}",
+            flush=True,
+        )
+    print("label_v2 rates:", flush=True)
+    for row in sens["label_v2"]:
+        print(
+            f"  {row['exercise']}: rate={row['breakdown_rate']:.3f} "
+            f"(n={row['n_sets']})",
             flush=True,
         )
     general, stats = normalize_records(raw, mode="general")
@@ -258,7 +406,9 @@ def build_all(speed_drop=0.20, use_form=False):
         "personal": (str(p2), c2),
         "n_raw": len(raw),
         "breakdown_stats": stats_rows,
+        "breakdown_stats_v2": sens,
         "use_form": use_form,
+        "label_version": label_version,
     }
 
 
