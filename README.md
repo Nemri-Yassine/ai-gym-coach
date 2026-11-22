@@ -50,9 +50,11 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 | M3 v2.1 | Frozen EW protocol + v1 re-score (macro EW-2) | ✅ Done · Nov 22, 2026 |
 | M3 v2.2 | Robust breakdown label_v2 + vl_next_2 forecast | ✅ Done · Nov 22, 2026 |
 | M3 v2.3 | Causal fatigue features v2 (Spark session context) | ✅ Done · Nov 22, 2026 |
+| M3 v2.4 | LR/HGB/GRU/TCN benchmark + ablations | ✅ Done · Nov 22, 2026 |
 
 ### Log
 
+- **2026-11-22 · Model 3 v2 step 4.** Benchmark on label_v2 EW-2 (few positives: macro uses curls+pushups only). Best **lr_V-noPersonal** test macro **0.836 [0.465, 0.957]**; vs B1-trend Δ=+0.36 p(Δ≤0)=0.029; vs C-ex / B1 not significant. RQ2 HR Δ=+0.02 (no); RQ3 personal Δ=−0.02 (no). `vl_next_2` Spearman 0.26 < persistence 0.38. Report: `reports/m3_v2_benchmark.md`.
 - **2026-11-22 · Model 3 v2 step 3.** Causal features v2: trend / HR recovery / session context; Spark `--m3-v2-features` → `data/processed/m3/features_v2.parquet` (**5918** rows: train 2911 / val 825 / test_unseen 1311). Causality tests green.
 - **2026-11-22 · Model 3 v2 step 2.** `label_v2` (persist ≥15% after ≥20% loss; ref=median 0–2 if n≥6): squats breakdown **0.422 → 0.031**, curls **0.746 → 0.407**, jumping_jacks stays **0.018**. `vl_next_2` forecast target added. Stats: `data/processed/m3/breakdown_stats_v2.json`. Optional M2 form check deferred (only 4 video sessions).
 - **2026-11-22 · Model 3 v2 step 1.** Early-warning protocol frozen in `docs/PLAN.md`. v1 re-scored on `test_unseen`: B1 macro EW-2 **0.664 [0.511, 0.791]** (old pooled 0.751); B4 **0.641 → 0.432**; C-ex-leaky keeps pooled 0.773 but EW-2 **0.383**. Report: `reports/m3_v2_protocol_rescore.md`.
