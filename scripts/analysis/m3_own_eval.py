@@ -14,15 +14,25 @@ import pandas as pd
 from awc.config import OWN_REP_TABLE, REPORTS
 
 
+def _keep_eval(series: pd.Series) -> pd.Series:
+    """True for eval rows. The rep table stores use as 'eval'; older tests used a bool."""
+    if pd.api.types.is_bool_dtype(series):
+        return series.fillna(False)
+    return series.astype(str).str.strip().str.lower().isin(("eval", "true", "1", "yes"))
+
+
 def main():
     if not OWN_REP_TABLE.is_file():
         print("missing data/interim/own_rep_table.parquet", flush=True)
         return 0
     df = pd.read_parquet(OWN_REP_TABLE)
     if "use" in df.columns:
-        df = df[df["use"] == True]  # noqa: E712
+        df = df[_keep_eval(df["use"])]
     if "segmentation_failed" in df.columns:
-        df = df[df["segmentation_failed"] != True]  # noqa: E712
+        failed = df["segmentation_failed"]
+        if not pd.api.types.is_bool_dtype(failed):
+            failed = failed.astype(str).str.strip().str.lower().isin(("true", "1", "yes"))
+        df = df[~failed.fillna(False)]
     if df.empty:
         print("no usable own reps", flush=True)
         return 0

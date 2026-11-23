@@ -63,9 +63,11 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 | M3 F4 | Re-benchmark on vl_v2 | ⏭ Skipped (NO-GO) |
 | M3 F5 | Own data + coach on vl_v2 (rule) | ✅ Done · Nov 22, 2026 |
 | M3 F6 | Fix-round report (NO-GO) | ✅ Done · Nov 22, 2026 |
+| Final A | One-command session pipeline + quality check | ✅ Done · Nov 23, 2026 |
 
 ### Log
 
+- **2026-11-23 · Final round A.** `python scripts/after_session.py --new` imports a phone session if needed, runs pose, the manifest and the Spark rep table (velocity v2), then Model 1, Model 2 v2, the Model 3 speed rule and the coach. It writes `reports/sessions/<person>_<session>.md` and appends `data/interim/own_session_log.csv`. The end checklist flags an all-RPE-10 session: Model 3 cannot learn effort from it. Personal baseline is shown as N/3 days. Dashboard: `reports/own_data_status.md`. On the sessions already on disk, every eval exercise is still all RPE 10 (or has no RPE), so none are usable for Model 3, and the personal baseline is at most 1/3 days. Pytest **133 passed, 1 skipped**.
 - **2026-11-22 · Model 3 F3 across-set fix.** The across-set table counted set 1 against itself (every median 1.000) and mixed HR across sessions. Fixed: later sets start 4–8 % slower for shoulder press / curls / push-ups, but every 95 % CI (sessions bootstrap) includes 1.0, lowest p = 0.15. NO-GO unchanged. Test `tests/test_m3_across_set.py`.
 - **2026-11-22 · Model 3 v2 fix F6.** Report: Fix round **NO-GO** on MM-Fit; deliverables = clean velocity + protocol + rule coach + to-failure recording plan. Pytest **129 passed, 1 skipped**. `reports/m3_v2.md`.
 - **2026-11-22 · Model 3 v2 fix F5.** Own `vl_v2`: triceps last-rep **−1.35 → −0.03**, lateral **−0.70 → 0.25**. Coach uses **rule** B1-trend on `vl_v2` (stop=slow=0.20). Recording plan: to-failure sets. `reports/m3_own_vl_v2.md`.

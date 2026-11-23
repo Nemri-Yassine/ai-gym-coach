@@ -1,0 +1,22 @@
+{
+  "sessions": [
+    "partner/2026-11-10_EX3IHEB",
+    "partner/2026-11-10_PUSHUP",
+    "partner/2026-11-10_s007",
+    "partner/2026-11-10_s01",
+    "partner/2026-11-10_SHOULDERDUMB2",
+    "partner/2026-11-10_SHOULDERPRESS",
+    "yassine/2026-11-09_s01",
+    "yassine/2026-11-10_DUMBLLROWS",
+    "yassine/2026-11-10_DUMBSHOULD",
+    "yassine/2026-11-10_JUMPJACK",
+    "yassine/2026-11-10_PUHSUP2",
+    "yassine/2026-11-10_s007",
+    "yassine/2026-11-10_s01",
+    "yassine/2026-11-10_SQUAT",
+    "yassine/2026-11-10_TRICEPS"
+  ],
+  "quick": true,
+  "spark": true,
+  "git_commit": "7d5405267bbf4386cc85f074eee24c02d90a4633"
+}

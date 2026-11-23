@@ -1,0 +1,13 @@
+{
+  "state": "done",
+  "phase": "session",
+  "done": 105,
+  "total": 105,
+  "pct": 100.0,
+  "elapsed_s": 49.5,
+  "eta_s": 0.0,
+  "best_so_far": null,
+  "last_update": "2026-11-23T22:34:47",
+  "pid": 43556,
+  "unit_name": "step"
+}

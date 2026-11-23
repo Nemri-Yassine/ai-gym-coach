@@ -92,3 +92,21 @@ MMFIT_CLASSES = [
     "dumbbell_rows", "jumping_jacks", "dumbbell_shoulder_press",
     "lateral_shoulder_raises", "non_activity",
 ]
+
+# Phone-app JSON + set videos (awc_<user>_<date>_<id>_session.json). Not inside the repo.
+PHONE_INBOX = Path.home() / "Downloads"
+
+
+def session_reports_dir() -> Path:
+    """Per-session markdown and plots written by scripts/after_session.py."""
+    return REPORTS / "sessions"
+
+
+def own_data_status_path() -> Path:
+    """Person × exercise dashboard regenerated after every session."""
+    return REPORTS / "own_data_status.md"
+
+
+def own_session_log_path() -> Path:
+    """One row per set. Lives under data/interim (not committed)."""
+    return INTERIM / "own_session_log.csv"
