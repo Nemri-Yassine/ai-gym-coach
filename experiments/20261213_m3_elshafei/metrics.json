@@ -1,0 +1,60 @@
+{
+  "people_used": [
+    "P0",
+    "P1",
+    "P3",
+    "P4"
+  ],
+  "copies_dropped": {
+    "P2": "P0 (identical)",
+    "P8": "P0 (rescaled)",
+    "P6": "P0 (rescaled)",
+    "P7": "P0 (same segments)",
+    "P5": "P3 (rescaled)",
+    "P9": "P3 (rescaled)"
+  },
+  "n_reps": 211,
+  "n_sets": 17,
+  "n_fatigued_sets": 5,
+  "speed_rel_fresh_median": 1.044,
+  "speed_rel_fatigued_median": 0.773,
+  "duration_fresh_median_s": 1.76,
+  "duration_fatigued_median_s": 3.01,
+  "models": {
+    "general (raw speed + duration)": {
+      "pooled_auc": 0.84,
+      "per_person": {
+        "P0": 1.0,
+        "P1": 0.876,
+        "P3": 0.543,
+        "P4": 0.984
+      },
+      "n_reps": 168,
+      "ci95_rep_bootstrap": [
+        0.772,
+        0.904
+      ]
+    },
+    "personal baseline (speed, duration vs own first set)": {
+      "pooled_auc": 0.894,
+      "per_person": {
+        "P0": 1.0,
+        "P1": 0.944,
+        "P3": 0.786,
+        "P4": 0.987
+      },
+      "n_reps": 168,
+      "ci95_rep_bootstrap": [
+        0.826,
+        0.95
+      ]
+    }
+  },
+  "coach_rule": {
+    "stop_on_fatigued_sets": "4/5",
+    "stop_on_fresh_sets": "0/8"
+  },
+  "hr_people_with_hr_in_fatigued_sets": [
+    "P1"
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "n_clips": 18,
+  "n_ok": 18,
+  "m1_right": 12,
+  "clips_with_stop": 0,
+  "clips_with_slow": 0,
+  "rows": [
+    {
+      "clip": "curls_1_easy.mp4",
+      "exercise": "bicep_curls",
+      "effort": "easy",
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "bicep_curls",
+      "counted": 2,
+      "p_correct": 0.51,
+      "m2": "unsure",
+      "rep_s_median": 2.27,
+      "mcv_median": 0.696,
+      "vl_last": -0.034,
+      "risk_max": 0.034,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.034,
+        -0.034
+      ]
+    },
+    {
+      "clip": "curls_2_medium.mp4",
+      "exercise": "bicep_curls",
+      "effort": "medium",
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "dumbbell_rows",
+      "counted": 2,
+      "p_correct": 0.58,
+      "m2": "good",
+      "rep_s_median": 3.52,
+      "mcv_median": 0.65,
+      "vl_last": -0.184,
+      "risk_max": 0.184,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.184,
+        -0.184
+      ]
+    },
+    {
+      "clip": "curls_3_near_failure.mp4",
+      "exercise": "bicep_curls",
+      "effort": "near failure",
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "no_exercise_detected",
+      "counted": 3,
+      "p_correct": 0.67,
+      "m2": "good",
+      "rep_s_median": 1.77,
+      "mcv_median": 0.065,
+      "vl_last": 0.531,
+      "risk_max": 0.133,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.0,
+        -0.042,
+        0.531
+      ]
+    },
+    {
+      "clip": "jumping_jacks.mp4",
+      "exercise": "jumping_jacks",
+      "effort": null,
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "jumping_jacks",
+      "counted": 3,
+      "m2": "not covered",
+      "p_correct": null,
+      "rep_s_median": 1.17,
+      "mcv_median": 2.622,
+      "vl_last": 0.196,
+      "risk_max": 0.055,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.024,
+        0.0,
+        0.196
+      ]
+    },
+    {
+      "clip": "lateral_raises.mp4",
+      "exercise": "lateral_shoulder_raises",
+      "effort": null,
+      "seconds": 8.0,
+      "pose_pct": 1.0,
+      "m1": "bicep_curls",
+      "counted": 2,
+      "m2": "not covered",
+      "p_correct": null,
+      "rep_s_median": 3.38,
+      "mcv_median": 0.533,
+      "vl_last": 0.087,
+      "risk_max": 0.087,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.087,
+        0.087
+      ]
+    },
+    {
+      "clip": "lunges.mp4",
+      "exercise": "lunges",
+      "effort": null,
+      "seconds": 8.0,
+      "pose_pct": 1.0,
+      "m1": "lunges",
+      "counted": 4,
+      "m2": "not covered",
+      "p_correct": null,
+      "rep_s_median": 1.93,
+      "mcv_median": 0.777,
+      "vl_last": 0.035,
+      "risk_max": 0.017,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        null,
+        -0.031,
+        0.0,
+        0.035
+      ]
+    },
+    {
+      "clip": "overhead_press_partial.mp4",
+      "exercise": "dumbbell_shoulder_press",
+      "effort": null,
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "tricep_extensions",
+      "counted": 2,
+      "p_correct": 0.35,
+      "m2": "check form",
+      "rep_s_median": 2.82,
+      "mcv_median": 0.278,
+      "vl_last": 0.097,
+      "risk_max": 0.097,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.097,
+        0.097
+      ]
+    },
+    {
+      "clip": "pushups_1_easy.mp4",
+      "exercise": "pushups",
+      "effort": "easy",
+      "seconds": 6.0,
+      "pose_pct": 1.0,
+      "m1": "pushups",
+      "counted": 2,
+      "p_correct": 0.47,
+      "m2": "unsure",
+      "rep_s_median": 2.85,
+      "mcv_median": 0.997,
+      "vl_last": 0.084,
+      "risk_max": 0.084,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.084,
+        0.084
+      ]
+    },
+    {
+      "clip": "pushups_2_medium.mp4",
+      "exercise": "pushups",
+      "effort": "medium",
+      "seconds": 6.0,
+      "pose_pct": 1.0,
+      "m1": "pushups",
+      "counted": 2,
+      "p_correct": 0.53,
+      "m2": "unsure",
+      "rep_s_median": 2.45,
+      "mcv_median": 0.862,
+      "vl_last": -0.019,
+      "risk_max": 0.019,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.019,
+        -0.019
+      ]
+    },
+    {
+      "clip": "pushups_3_near_failure.mp4",
+      "exercise": "pushups",
+      "effort": "near failure",
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "pushups",
+      "counted": 3,
+      "p_correct": 0.43,
+      "m2": "unsure",
+      "rep_s_median": 1.53,
+      "mcv_median": 0.735,
+      "vl_last": 0.329,
+      "risk_max": 0.082,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.0,
+        -0.012,
+        0.329
+      ]
+    },
+    {
+      "clip": "rows.mp4",
+      "exercise": "dumbbell_rows",
+      "effort": null,
+      "seconds": 8.0,
+      "pose_pct": 1.0,
+      "m1": "dumbbell_rows",
+      "counted": 2,
+      "p_correct": 0.52,
+      "m2": "unsure",
+      "rep_s_median": 3.42,
+      "mcv_median": 1.217,
+      "vl_last": 0.097,
+      "risk_max": 0.097,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.097,
+        0.097
+      ]
+    },
+    {
+      "clip": "shoulder_press.mp4",
+      "exercise": "dumbbell_shoulder_press",
+      "effort": null,
+      "seconds": 8.0,
+      "pose_pct": 1.0,
+      "m1": "dumbbell_shoulder_press",
+      "counted": 2,
+      "p_correct": 0.67,
+      "m2": "good",
+      "rep_s_median": 2.78,
+      "mcv_median": 0.769,
+      "vl_last": -0.027,
+      "risk_max": 0.027,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.027,
+        -0.027
+      ]
+    },
+    {
+      "clip": "shoulder_press_5s.mp4",
+      "exercise": "dumbbell_shoulder_press",
+      "effort": null,
+      "seconds": 5.0,
+      "pose_pct": 1.0,
+      "m1": "dumbbell_shoulder_press",
+      "counted": 1,
+      "p_correct": 0.79,
+      "m2": "good",
+      "rep_s_median": 3.57,
+      "mcv_median": 0.893,
+      "vl_last": 0.0,
+      "risk_max": 0.0,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.0
+      ]
+    },
+    {
+      "clip": "situps.mp4",
+      "exercise": "situps",
+      "effort": null,
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "situps",
+      "counted": 2,
+      "m2": "not covered",
+      "p_correct": null,
+      "rep_s_median": 3.35,
+      "mcv_median": 22.434,
+      "vl_last": 0.255,
+      "risk_max": 0.255,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.255,
+        0.255
+      ]
+    },
+    {
+      "clip": "squats_1_easy.mp4",
+      "exercise": "squats",
+      "effort": "easy",
+      "seconds": 6.0,
+      "pose_pct": 1.0,
+      "m1": "no_exercise_detected",
+      "counted": 2,
+      "p_correct": 0.13,
+      "m2": "check form",
+      "rep_s_median": 2.82,
+      "mcv_median": 0.961,
+      "vl_last": 0.008,
+      "risk_max": 0.008,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.008,
+        0.008
+      ]
+    },
+    {
+      "clip": "squats_2_medium.mp4",
+      "exercise": "squats",
+      "effort": "medium",
+      "seconds": 6.0,
+      "pose_pct": 1.0,
+      "m1": "squats",
+      "counted": 2,
+      "p_correct": 0.15,
+      "m2": "check form",
+      "rep_s_median": 2.92,
+      "mcv_median": 1.083,
+      "vl_last": 0.019,
+      "risk_max": 0.019,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.019,
+        0.019
+      ]
+    },
+    {
+      "clip": "squats_3_near_failure.mp4",
+      "exercise": "squats",
+      "effort": "near failure",
+      "seconds": 7.9,
+      "pose_pct": 1.0,
+      "m1": "no_exercise_detected",
+      "counted": 2,
+      "p_correct": 0.43,
+      "m2": "unsure",
+      "rep_s_median": 2.02,
+      "mcv_median": 0.523,
+      "vl_last": 0.248,
+      "risk_max": 0.248,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        -0.248,
+        0.248
+      ]
+    },
+    {
+      "clip": "tricep_extensions.mp4",
+      "exercise": "tricep_extensions",
+      "effort": null,
+      "seconds": 7.0,
+      "pose_pct": 1.0,
+      "m1": "tricep_extensions",
+      "counted": 2,
+      "p_correct": 0.49,
+      "m2": "unsure",
+      "rep_s_median": 3.42,
+      "mcv_median": 0.425,
+      "vl_last": -0.202,
+      "risk_max": 0.202,
+      "first_slow_rep": null,
+      "first_stop_rep": null,
+      "vl_series": [
+        0.202,
+        -0.202
+      ]
+    }
+  ]
+}
