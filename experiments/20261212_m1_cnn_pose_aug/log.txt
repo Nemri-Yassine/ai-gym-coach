@@ -1,0 +1,13 @@
+arch=cnn inputs=pose epochs=30 quick=False
+epoch 1 train_loss 0.5361 val_macro_f1 0.6548
+epoch 2 train_loss 0.1304 val_macro_f1 0.8387
+epoch 3 train_loss 0.0843 val_macro_f1 0.7679
+epoch 4 train_loss 0.0665 val_macro_f1 0.8370
+epoch 5 train_loss 0.0447 val_macro_f1 0.8411
+epoch 6 train_loss 0.0465 val_macro_f1 0.9143
+epoch 7 train_loss 0.0458 val_macro_f1 0.9171
+epoch 8 train_loss 0.0410 val_macro_f1 0.8888
+epoch 9 train_loss 0.0306 val_macro_f1 0.9149
+epoch 10 train_loss 0.0290 val_macro_f1 0.8955
+epoch 11 train_loss 0.0300 val_macro_f1 0.8996
+epoch 12 train_loss 0.0287 val_macro_f1 0.8682

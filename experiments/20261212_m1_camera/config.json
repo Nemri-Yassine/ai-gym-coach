@@ -1,0 +1,10 @@
+{
+  "checkpoints": [
+    "m1_transformer_pose",
+    "m1_transformer_pose_aug",
+    "m1_transformer_pose_aug_s43",
+    "m1_cnn_pose",
+    "m1_cnn_pose_aug"
+  ],
+  "git_commit": "2460ef8bdfc4168e3309b8a94422426d4dcaffa5"
+}

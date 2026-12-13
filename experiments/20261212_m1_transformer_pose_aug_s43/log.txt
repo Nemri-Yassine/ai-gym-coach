@@ -1,0 +1,24 @@
+arch=transformer inputs=pose epochs=30 quick=False
+epoch 1 train_loss 0.9498 val_macro_f1 0.6762
+epoch 2 train_loss 0.1803 val_macro_f1 0.7870
+epoch 3 train_loss 0.1073 val_macro_f1 0.8316
+epoch 4 train_loss 0.0813 val_macro_f1 0.9027
+epoch 5 train_loss 0.0508 val_macro_f1 0.8853
+epoch 6 train_loss 0.0536 val_macro_f1 0.8582
+epoch 7 train_loss 0.0418 val_macro_f1 0.8578
+epoch 8 train_loss 0.0353 val_macro_f1 0.9034
+epoch 9 train_loss 0.0374 val_macro_f1 0.8845
+epoch 10 train_loss 0.0587 val_macro_f1 0.8926
+epoch 11 train_loss 0.0354 val_macro_f1 0.9037
+epoch 12 train_loss 0.0292 val_macro_f1 0.8864
+epoch 13 train_loss 0.0462 val_macro_f1 0.9035
+epoch 14 train_loss 0.0362 val_macro_f1 0.9041
+epoch 15 train_loss 0.0254 val_macro_f1 0.9304
+epoch 16 train_loss 0.0307 val_macro_f1 0.8560
+epoch 17 train_loss 0.0411 val_macro_f1 0.8816
+epoch 18 train_loss 0.0334 val_macro_f1 0.9314
+epoch 19 train_loss 0.0297 val_macro_f1 0.8809
+epoch 20 train_loss 0.0222 val_macro_f1 0.9104
+epoch 21 train_loss 0.0374 val_macro_f1 0.9296
+epoch 22 train_loss 0.0411 val_macro_f1 0.8719
+epoch 23 train_loss 0.0283 val_macro_f1 0.9143

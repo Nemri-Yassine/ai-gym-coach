@@ -12,6 +12,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from awc.config import MMFIT_CLASSES, PROCESSED, models_dir
+from awc.features.augment import augment_pose
 from awc.evaluation.metrics import accuracy, confusion, macro_f1, per_class_f1, plot_confusion
 from awc.models.m1_recognition import M1Model
 from awc.training.tracking import new_run, save_metrics, seed_everything
@@ -83,8 +84,9 @@ def _predict(model, loader, inputs):
     return np.concatenate(ys), np.concatenate(ps)
 
 
-def train(arch, inputs, epochs=30, batch=128, lr=1e-3, seed=42, quick=False):
+def train(arch, inputs, epochs=30, batch=128, lr=1e-3, seed=42, quick=False, augment=False):
     seed_everything(seed)
+    gen = torch.Generator().manual_seed(seed) if augment else None
     if quick:
         epochs = 1
         batch = min(batch, 128)
@@ -99,10 +101,10 @@ def train(arch, inputs, epochs=30, batch=128, lr=1e-3, seed=42, quick=False):
                 drop = idx[cap:]
                 pack["split"] = np.array(pack["split"], copy=True)
                 pack["split"][drop] = "unused"
-    name = f"m1_{arch}_{inputs}" + ("_quick" if quick else "")
+    name = f"m1_{arch}_{inputs}" + ("_aug" if augment else "") + (f"_s{seed}" if augment and seed != 42 else "") + ("_quick" if quick else "")
     run_dir = new_run(name, {
         "model": "m1", "arch": arch, "inputs": inputs, "epochs": epochs,
-        "batch": batch, "lr": lr, "seed": seed, "quick": quick,
+        "batch": batch, "lr": lr, "seed": seed, "quick": quick, "augment": augment,
     })
     (run_dir / "log.txt").write_text(f"arch={arch} inputs={inputs} epochs={epochs} quick={quick}\n", encoding="utf-8")
 
@@ -123,6 +125,8 @@ def train(arch, inputs, epochs=30, batch=128, lr=1e-3, seed=42, quick=False):
         total, seen = 0.0, 0
         for pose, imu, mask, y in train_loader:
             opt.zero_grad()
+            if augment and inputs != "imu":
+                pose = augment_pose(pose, gen)
             if inputs == "pose":
                 logits = model(pose)
             elif inputs == "imu":
@@ -158,6 +162,7 @@ def train(arch, inputs, epochs=30, batch=128, lr=1e-3, seed=42, quick=False):
         "arch": arch,
         "inputs": inputs,
         "quick": quick,
+        "augment": augment,
         "parameter_count": int(sum(p.numel() for p in model.parameters())),
         "train_seconds": round(train_s, 2),
         "best_val_macro_f1": None if best_f1 < 0 else round(best_f1, 4),
@@ -202,8 +207,9 @@ def main(argv=None):
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--quick", action="store_true")
+    p.add_argument("--augment", action="store_true", help="camera-like pose augmentation (training only)")
     args = p.parse_args(argv)
-    train(args.arch, args.inputs, args.epochs, args.batch, args.lr, args.seed, args.quick)
+    train(args.arch, args.inputs, args.epochs, args.batch, args.lr, args.seed, args.quick, args.augment)
 
 
 if __name__ == "__main__":

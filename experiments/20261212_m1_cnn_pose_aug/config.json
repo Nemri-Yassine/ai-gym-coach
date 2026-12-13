@@ -1,0 +1,12 @@
+{
+  "model": "m1",
+  "arch": "cnn",
+  "inputs": "pose",
+  "epochs": 30,
+  "batch": 128,
+  "lr": 0.001,
+  "seed": 42,
+  "quick": false,
+  "augment": true,
+  "git_commit": "2460ef8bdfc4168e3309b8a94422426d4dcaffa5"
+}

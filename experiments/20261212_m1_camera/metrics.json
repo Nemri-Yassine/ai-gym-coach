@@ -1,0 +1,686 @@
+{
+  "results": {
+    "m1_transformer_pose": {
+      "mmfit_unseen": {
+        "macro_f1": 0.8355,
+        "accuracy": 0.8942,
+        "run": "20261022_m1_transformer_pose"
+      },
+      "fallback": {
+        "threshold": null,
+        "val_segment_acc": 0.5747,
+        "val_segment_acc_no_fallback": 0.5747,
+        "n_val_segments": 174
+      },
+      "w20_mediapipe_window_macro_f1": 0.7888,
+      "own": {
+        "set_right": 14,
+        "sets": 20,
+        "set_acc": 0.7,
+        "wilson95": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1": 0.46,
+        "window_acc": 0.634,
+        "per_set": {
+          "partner/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_PUSHUP/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_EX3IHEB/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_SHOULDERPRESS/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_SHOULDERDUMB2/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_s01/set01": {
+            "truth": "lateral_shoulder_raises",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_s01/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "partner/2026-11-10_s01/set03": {
+            "truth": "situps",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_PUHSUP2/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_JUMPJACK/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set02": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_SQUAT/set01": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_SQUAT/set02": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_TRICEPS/set01": {
+            "truth": "tricep_extensions",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set02": {
+            "truth": "tricep_extensions",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set03": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set04": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_DUMBLLROWS/set01": {
+            "truth": "dumbbell_rows",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          }
+        },
+        "set_right_fallback": 14,
+        "set_acc_fallback": 0.7,
+        "wilson95_fallback": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1_fallback": 0.46
+      },
+      "clips_right": 4,
+      "clips_right_fallback": 4
+    },
+    "m1_transformer_pose_aug": {
+      "mmfit_unseen": {
+        "macro_f1": 0.8835,
+        "accuracy": 0.936,
+        "run": "20261212_m1_transformer_pose_aug"
+      },
+      "fallback": {
+        "threshold": 0.1,
+        "val_segment_acc": 0.5747,
+        "val_segment_acc_no_fallback": 0.569,
+        "n_val_segments": 174
+      },
+      "w20_mediapipe_window_macro_f1": 0.79,
+      "own": {
+        "set_right": 14,
+        "sets": 20,
+        "set_acc": 0.7,
+        "wilson95": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1": 0.499,
+        "window_acc": 0.641,
+        "per_set": {
+          "partner/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_PUSHUP/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_EX3IHEB/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_SHOULDERPRESS/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_SHOULDERDUMB2/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_s01/set01": {
+            "truth": "lateral_shoulder_raises",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_s01/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "partner/2026-11-10_s01/set03": {
+            "truth": "situps",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "yassine/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "non_activity",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_PUHSUP2/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_JUMPJACK/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set02": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_SQUAT/set01": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_SQUAT/set02": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_TRICEPS/set01": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "yassine/2026-11-10_TRICEPS/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "yassine/2026-11-10_TRICEPS/set03": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set04": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_DUMBLLROWS/set01": {
+            "truth": "dumbbell_rows",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          }
+        },
+        "set_right_fallback": 15,
+        "set_acc_fallback": 0.75,
+        "wilson95_fallback": [
+          0.53,
+          0.89
+        ],
+        "set_macro_f1_fallback": 0.57
+      },
+      "clips_right": 4,
+      "clips_right_fallback": 5
+    },
+    "m1_transformer_pose_aug_s43": {
+      "mmfit_unseen": {
+        "macro_f1": 0.8926,
+        "accuracy": 0.9472,
+        "run": "20261212_m1_transformer_pose_aug_s43"
+      },
+      "fallback": {
+        "threshold": null,
+        "val_segment_acc": 0.6034,
+        "val_segment_acc_no_fallback": 0.6034,
+        "n_val_segments": 174
+      },
+      "w20_mediapipe_window_macro_f1": 0.7835,
+      "own": {
+        "set_right": 14,
+        "sets": 20,
+        "set_acc": 0.7,
+        "wilson95": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1": 0.502,
+        "window_acc": 0.564,
+        "per_set": {
+          "partner/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_PUSHUP/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_EX3IHEB/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_SHOULDERPRESS/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_SHOULDERDUMB2/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_s01/set01": {
+            "truth": "lateral_shoulder_raises",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_s01/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "partner/2026-11-10_s01/set03": {
+            "truth": "situps",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_PUHSUP2/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_JUMPJACK/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set02": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_SQUAT/set01": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_SQUAT/set02": {
+            "truth": "squats",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set01": {
+            "truth": "tricep_extensions",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set02": {
+            "truth": "tricep_extensions",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set03": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set04": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_DUMBLLROWS/set01": {
+            "truth": "dumbbell_rows",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          }
+        },
+        "set_right_fallback": 14,
+        "set_acc_fallback": 0.7,
+        "wilson95_fallback": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1_fallback": 0.502
+      },
+      "clips_right": 4,
+      "clips_right_fallback": 4
+    },
+    "m1_cnn_pose": {
+      "mmfit_unseen": {
+        "macro_f1": 0.7847,
+        "accuracy": 0.8992,
+        "run": "20261022_m1_cnn_pose"
+      },
+      "fallback": {
+        "threshold": null,
+        "val_segment_acc": 0.5805,
+        "val_segment_acc_no_fallback": 0.5805,
+        "n_val_segments": 174
+      },
+      "w20_mediapipe_window_macro_f1": 0.4866,
+      "own": {
+        "set_right": 14,
+        "sets": 20,
+        "set_acc": 0.7,
+        "wilson95": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1": 0.44,
+        "window_acc": 0.613,
+        "per_set": {
+          "partner/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_PUSHUP/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_EX3IHEB/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_SHOULDERPRESS/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_SHOULDERDUMB2/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_s01/set01": {
+            "truth": "lateral_shoulder_raises",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_s01/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "partner/2026-11-10_s01/set03": {
+            "truth": "situps",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_PUHSUP2/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_JUMPJACK/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set02": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_SQUAT/set01": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_SQUAT/set02": {
+            "truth": "squats",
+            "vote": "squats",
+            "vote_fallback": "squats"
+          },
+          "yassine/2026-11-10_TRICEPS/set01": {
+            "truth": "tricep_extensions",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set02": {
+            "truth": "tricep_extensions",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set03": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set04": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_DUMBLLROWS/set01": {
+            "truth": "dumbbell_rows",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          }
+        },
+        "set_right_fallback": 14,
+        "set_acc_fallback": 0.7,
+        "wilson95_fallback": [
+          0.48,
+          0.85
+        ],
+        "set_macro_f1_fallback": 0.44
+      },
+      "clips_right": 3,
+      "clips_right_fallback": 3
+    },
+    "m1_cnn_pose_aug": {
+      "mmfit_unseen": {
+        "macro_f1": 0.8398,
+        "accuracy": 0.9353,
+        "run": "20261212_m1_cnn_pose_aug"
+      },
+      "fallback": {
+        "threshold": null,
+        "val_segment_acc": 0.6437,
+        "val_segment_acc_no_fallback": 0.6437,
+        "n_val_segments": 174
+      },
+      "w20_mediapipe_window_macro_f1": 0.7018,
+      "own": {
+        "set_right": 12,
+        "sets": 20,
+        "set_acc": 0.6,
+        "wilson95": [
+          0.39,
+          0.78
+        ],
+        "set_macro_f1": 0.376,
+        "window_acc": 0.491,
+        "per_set": {
+          "partner/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_PUSHUP/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "partner/2026-11-10_EX3IHEB/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_SHOULDERPRESS/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_SHOULDERDUMB2/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "partner/2026-11-10_s01/set01": {
+            "truth": "lateral_shoulder_raises",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "partner/2026-11-10_s01/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "partner/2026-11-10_s01/set03": {
+            "truth": "situps",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_s007/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_PUHSUP2/set01": {
+            "truth": "pushups",
+            "vote": "pushups",
+            "vote_fallback": "pushups"
+          },
+          "yassine/2026-11-10_JUMPJACK/set01": {
+            "truth": "jumping_jacks",
+            "vote": "jumping_jacks",
+            "vote_fallback": "jumping_jacks"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set01": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_DUMBSHOULD/set02": {
+            "truth": "dumbbell_shoulder_press",
+            "vote": "dumbbell_shoulder_press",
+            "vote_fallback": "dumbbell_shoulder_press"
+          },
+          "yassine/2026-11-10_SQUAT/set01": {
+            "truth": "squats",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_SQUAT/set02": {
+            "truth": "squats",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_TRICEPS/set01": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "yassine/2026-11-10_TRICEPS/set02": {
+            "truth": "tricep_extensions",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          },
+          "yassine/2026-11-10_TRICEPS/set03": {
+            "truth": "bicep_curls",
+            "vote": "bicep_curls",
+            "vote_fallback": "bicep_curls"
+          },
+          "yassine/2026-11-10_TRICEPS/set04": {
+            "truth": "bicep_curls",
+            "vote": "non_activity",
+            "vote_fallback": "non_activity"
+          },
+          "yassine/2026-11-10_DUMBLLROWS/set01": {
+            "truth": "dumbbell_rows",
+            "vote": "dumbbell_rows",
+            "vote_fallback": "dumbbell_rows"
+          }
+        },
+        "set_right_fallback": 12,
+        "set_acc_fallback": 0.6,
+        "wilson95_fallback": [
+          0.39,
+          0.78
+        ],
+        "set_macro_f1_fallback": 0.376
+      },
+      "clips_right": 3,
+      "clips_right_fallback": 3
+    }
+  },
+  "n_own_sets": 20,
+  "n_w20_windows": 438
+}
