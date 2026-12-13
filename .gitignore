@@ -35,3 +35,11 @@ Thumbs.db
 
 # third-party public clips used only in the local presentation (not ours, never committed)
 reports/validation2/demo/week2/form_public_*
+
+# final validation: videos with other people's footage (public datasets, friends) stay local
+reports/final/AI_Workout_Coach_Demo.mp4
+reports/final/m3_multi*.mp4
+reports/final/deck/media/m3_multi.mp4
+reports/final/deck/media/curls_10s_*.mp4
+reports/final/demo/*.mp4
+reports/validation2/demo/*.webm

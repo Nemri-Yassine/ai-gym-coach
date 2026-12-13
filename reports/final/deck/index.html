@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Workout Coach · Final validation</title>
+<style>
+  :root {
+    --bg: #0c1018; --panel: #161c28; --panel-2: #1d2534; --line: #2a3346;
+    --ink: #eef1f8; --muted: #9aa3b8; --faint: #6b7489;
+    --accent: #6e8cff;
+    --series-1: #338ced; --series-2: #e76624;
+    --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #05070b; overflow: hidden; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .slide { position: absolute; inset: 0; background: var(--bg); padding: 64px 80px 70px; display: none; flex-direction: column; }
+  .slide.active { display: flex; }
+  .kicker { font-size: 18px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-size: 92px; line-height: 1.02; font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 52px; line-height: 1.1; font-weight: 700; margin-bottom: 10px; }
+  .lead { font-size: 26px; color: var(--muted); line-height: 1.4; max-width: 1300px; }
+  .body { flex: 1; display: flex; gap: 40px; margin-top: 36px; min-height: 0; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panel { background: var(--panel); border-radius: 16px; padding: 26px 30px; }
+  .panel h3 { font-size: 24px; margin-bottom: 10px; }
+  .panel p, .panel li { font-size: 21px; color: var(--muted); line-height: 1.45; }
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  ul.clean li b { color: var(--ink); font-weight: 600; }
+  .stats { display: flex; gap: 22px; }
+  .stat { flex: 1; background: var(--panel); border-radius: 16px; padding: 24px 28px; }
+  .stat .v { font-size: 64px; font-weight: 700; line-height: 1.05; }
+  .stat .l { font-size: 20px; font-weight: 600; margin-top: 8px; }
+  .stat .s { font-size: 17px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .v.acc { color: var(--accent); } .v.good { color: var(--good); } .v.bad { color: var(--critical); } .v.warn { color: var(--warning); }
+  video, .shot { width: 100%; border-radius: 14px; background: #000; display: block; }
+  .cap { font-size: 17px; color: var(--muted); margin-top: 8px; }
+  .footer { position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between; font-size: 15px; color: var(--faint); }
+  .footer b { color: var(--accent); letter-spacing: .08em; }
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+  .tag.good { background: rgba(10,172,35,.16); color: #4fd067; }
+  .tag.warning { background: rgba(251,179,21,.16); color: var(--warning); }
+  .tag.critical { background: rgba(220,60,61,.18); color: #f07071; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 20px; }
+  table.t th { text-align: left; color: var(--faint); font-size: 15px; letter-spacing: .08em; text-transform: uppercase; padding: 0 14px 10px; }
+  table.t td { padding: 13px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+  table.t td.num { font-variant-numeric: tabular-nums; font-weight: 600; }
+  table.t td .sub { display: block; font-size: 15px; color: var(--faint); margin-top: 2px; }
+  .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; align-items: stretch; margin-top: 46px; }
+  .node { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 20px 22px; position: relative; }
+  .node.m { border-color: var(--accent); }
+  .node.c { border-color: var(--good); }
+  .node b { display: block; font-size: 24px; margin-bottom: 6px; }
+  .node span { font-size: 17px; color: var(--muted); line-height: 1.35; }
+  .node:not(:last-child)::after { content: "→"; position: absolute; right: -17px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 22px; }
+  .problem { display: flex; gap: 18px; align-items: flex-start; }
+  .problem .n { flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--panel-2); color: var(--accent); font-weight: 700; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .problem h4 { font-size: 22px; margin-bottom: 4px; }
+  .problem p { font-size: 18px; color: var(--muted); line-height: 1.4; }
+  .problem p b { color: var(--ink); font-weight: 600; }
+  .highlight { border-left: 5px solid var(--warning); }
+  .chart-wrap { position: relative; }
+  .legend { display: flex; gap: 22px; font-size: 17px; color: var(--muted); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  #tip { position: fixed; pointer-events: none; background: #0a0d14; border: 1px solid var(--line); color: var(--ink); font-size: 15px; padding: 8px 12px; border-radius: 8px; display: none; z-index: 9; white-space: nowrap; }
+  .hint { position: fixed; right: 18px; top: 10px; font-size: 13px; color: #4a5266; font-family: "Segoe UI", sans-serif; }
+  .table-toggle { font-size: 14px; color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; margin-left: auto; }
+  .data-table { display: none; font-size: 15px; }
+  .data-table.show { display: table; }
+  .muted { color: var(--muted); }
+
+  /* ---- one colour per section ---- */
+  .slide { --sec: var(--accent); }
+  .slide[data-sec="m1"] { --sec: #338ced; }
+  .slide[data-sec="m2"] { --sec: #9887ef; }
+  .slide[data-sec="m3"] { --sec: #e76624; }
+  .slide[data-sec="big"] { --sec: #00b894; }
+  .slide[data-sec="problems"] { --sec: #fbb315; }
+  .slide[data-sec="goals"] { --sec: #0aac23; }
+  .slide {
+    background:
+      linear-gradient(90deg, var(--sec), color-mix(in srgb, var(--sec) 55%, white)) top / 100% 8px no-repeat,
+      radial-gradient(ellipse 60% 70% at 95% -10%, color-mix(in srgb, var(--sec) 30%, transparent), transparent 70%),
+      radial-gradient(ellipse 45% 50% at -5% 110%, color-mix(in srgb, var(--sec) 14%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .kicker { color: var(--sec); }
+  .kicker::before { content: ""; display: inline-block; width: 34px; height: 6px; border-radius: 3px; background: var(--sec); margin-right: 14px; vertical-align: middle; }
+  .panel, .stat, .node {
+    background: color-mix(in srgb, var(--panel) 84%, var(--sec));
+    border: 1.5px solid color-mix(in srgb, var(--panel) 55%, var(--sec));
+  }
+  .stat { border-top: 5px solid var(--sec); }
+  .v.acc { color: var(--sec); }
+  .footer b { color: var(--sec); }
+  .problem .n { background: color-mix(in srgb, var(--panel-2) 70%, var(--sec)); color: var(--ink); }
+  .node.m { border-color: var(--accent); } .node.c { border-color: var(--good); }
+  table.t td { border-top-color: color-mix(in srgb, var(--line) 60%, var(--sec)); }
+  .title-slide { background:
+      radial-gradient(ellipse 70% 90% at 100% 0%, rgba(110,140,255,.38), transparent 65%),
+      radial-gradient(ellipse 60% 70% at 85% 100%, rgba(231,102,36,.22), transparent 65%),
+      radial-gradient(ellipse 50% 60% at 0% 100%, rgba(0,184,148,.16), transparent 65%),
+      var(--bg) !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 · Title -->
+<section class="slide title-slide" style="justify-content:center; border-left: 12px solid var(--accent);">
+  <div class="kicker">Deep Learning &amp; Big Data · Final validation · 2026–2027</div>
+  <h1>AI Workout Coach</h1>
+  <p class="lead" style="margin-top:26px; font-size:34px;">Most apps tell you what you did.<br><span style="color:var(--ink); font-weight:600;">Ours tells you when to stop.</span></p>
+  <p class="lead" style="margin-top:48px;">Phone camera + Galaxy Watch 7 · three models trained by us · Spark + Kafka</p>
+  <p style="margin-top:22px; font-size:28px; color:var(--accent); font-weight:600;">Yassine Nemri · Iheb Lamouchi</p>
+</section>
+
+<!-- 2 · Goal -->
+<section class="slide">
+  <div class="kicker">The goal</div>
+  <h2>Say "stop" before fatigue turns into injury</h2>
+  <p class="lead">A coach that watches each set, recognises the exercise, counts reps, checks each rep's form, and compares you with your own past sessions.</p>
+  <div class="body">
+    <div class="col">
+      <div class="panel"><h3>RQ1 · Generalisation</h3><p>Does a model trained on public data recognise exercises and count reps on people it never saw?</p></div>
+      <div class="panel"><h3>RQ2 · Heart rate</h3><p>Does the watch's heart rate detect fatigue better than movement alone?</p></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>RQ3 · Personal baseline <span class="muted" style="font-weight:400;">(our main idea)</span></h3><p>Does comparing you with your own history warn earlier than a general model?</p></div>
+      <div class="panel"><h3>RQ4 · Real life</h3><p>Do the models still work on our own phone and watch, in a real gym?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Pipeline -->
+<section class="slide">
+  <div class="kicker">What we built</div>
+  <h2>From camera and watch to one decision</h2>
+  <p class="lead">Everything runs on a laptop with free tools. Pose estimation is the only pre-trained part; the three models are ours.</p>
+  <div class="pipe">
+    <div class="node"><b>Capture</b><span>iPhone camera over Wi-Fi · Galaxy Watch heart rate over Bluetooth</span></div>
+    <div class="node"><b>Skeleton</b><span>MediaPipe, 18 joints, normalised per person</span></div>
+    <div class="node"><b>Kafka</b><span>pose + heart-rate streams, coach events out</span></div>
+    <div class="node m"><b>3 models</b><span>1 · exercise + reps<br>2 · form of each rep<br>3 · fatigue → risk</span></div>
+    <div class="node c"><b>Coach</b><span>Keep going · Slow down · Stop</span></div>
+  </div>
+  <div class="body" style="margin-top:34px;">
+    <div class="col"><div class="panel"><h3>Spark</h3><p>Syncs 1.46 M sensor rows and builds the per-rep history every model reads (speed, range, heart rate, baselines).</p></div></div>
+    <div class="col"><div class="panel"><h3>After every set</h3><p><code>after_session.py</code>: one command turns a recorded session into results, a quality check and a report.</p></div></div>
+    <div class="col"><div class="panel"><h3>Tested</h3><p>137 automated tests pass. Every number comes from a saved run folder with its config.</p></div></div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Pipeline</span></div>
+</section>
+
+<!-- 4 · Data -->
+<section class="slide">
+  <div class="kicker">Data</div>
+  <h2>Train on public data, test on what the models never saw</h2>
+  <div class="body">
+    <div class="col">
+      <div class="panel"><h3>MM-Fit</h3><p>10 people, 21 sessions, 10 exercises. Pose + watch IMU + heart rate, 70.8 M sensor rows.<br><b style="color:var(--ink)">→ Model 1, reps, Model 3</b></p></div>
+      <div class="panel"><h3>EC3D + Mendeley</h3><p>Good vs bad reps: 371 lab reps (EC3D) and 26 gym people × 7 exercises (Mendeley).<br><b style="color:var(--ink)">→ Model 2</b></p></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>Our recordings</h3><p>iPhone + Galaxy Watch 7 in our gym: 2 people, 22 sets, 9 exercises.<br><b style="color:var(--ink)">→ real-life test, never trained on</b></p></div>
+      <div class="panel"><h3>External test sets</h3><p>Public clips (correct vs wrong form), RepCount-A (135 videos), PushUpBench (long sets), Elshafei (labelled fatigue).<br><b style="color:var(--ink)">→ test only</b></p></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Data</span></div>
+</section>
+
+<!-- 5 · Station -->
+<section class="slide">
+  <div class="kicker">Real-life capture</div>
+  <h2>Our gym station</h2>
+  <p class="lead">Built because no free app records video, heart rate and per-set labels on one clock.</p>
+  <div class="body">
+    <div class="col" style="flex:1.5;">
+      <img class="shot" src="media/station.jpg" alt="Gym station control page: QR code to connect the iPhone, watch heart-rate connection, session settings">
+      <div class="cap">Control page (QR code and PIN blurred). Live demo after the slides.</div>
+    </div>
+    <div class="col">
+      <ul class="clean panel">
+        <li><b>Scan the QR</b> · the iPhone streams video to the laptop</li>
+        <li><b>Watch heart rate</b> · Bluetooth, clocks synced (3.5 ms round trip)</li>
+        <li><b>Each set</b> · video + HR + reps + effort (RPE) saved</li>
+        <li><b>After the set</b> · Model 1 (exercise, reps) → Model 2 (form) → Model 3 (a bar per rep + Keep going / Slow down / Stop) on one card</li>
+        <li><b>One command</b> · full session report and quality gate</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Gym station</span></div>
+</section>
+
+<!-- 6 · Model 1 -->
+<section class="slide">
+  <div class="kicker">Model 1 · which exercise, how many reps</div>
+  <h2>Strong on new people</h2>
+  <div class="body">
+    <div class="col" style="flex:1.1;">
+      <div class="stats">
+        <div class="stat"><div class="v acc">0.884</div><div class="l">macro-F1, unseen people</div><div class="s">MM-Fit test people · transformer on the skeleton · target 0.85</div></div>
+        <div class="stat"><div class="v acc">0.49</div><div class="l">reps MAE per set</div><div class="s">616 MM-Fit sets · target 0.50</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v acc">±1</div><div class="l">on 11/12 long public sets</div><div class="s">PushUpBench, up to 50 reps · MAE 0.92</div></div>
+        <div class="stat"><div class="v acc">+0.05</div><div class="l">camera augmentation</div><div class="s">rotate, mirror, scale, noise in training: 0.836 → 0.884</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <video src="media/squats_yassine.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="cap">Our gym, iPhone + watch: squats recognised, reps counted live, heart rate from the watch.</div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 1</span></div>
+</section>
+
+<!-- 7 · Model 1 real life -->
+<section class="slide">
+  <div class="kicker">Model 1 · our own phone (RQ4)</div>
+  <h2>Weaker on our camera, and we show why</h2>
+  <div class="body">
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="v warn">0.70</div><div class="l">set accuracy, our phone</div><div class="s">14/20 sets · 95 % CI [0.48, 0.85] · target 0.80</div></div>
+        <div class="stat"><div class="v warn">0.50</div><div class="l">macro-F1, our phone</div><div class="s">target 0.65</div></div>
+      </div>
+      <div class="panel"><h3>Why it drops</h3>
+        <ul class="clean">
+          <li><b>Different camera</b> · MM-Fit filmed from one fixed angle; our phone sees other angles and distances.</li>
+          <li><b>Arm-only exercises</b> · lateral raises look like jumping jacks from the arms; triceps like rows.</li>
+          <li><b>Small test</b> · 20 sets from 2 people: the CI is wide.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <video src="media/failure_lateral.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="cap">Honest failure: lateral raises called jumping jacks (the model relies on the arms).</div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 1 · real life</span></div>
+</section>
+
+<!-- 8 · Model 2 -->
+<section class="slide">
+  <div class="kicker">Model 2 · is this rep good?</div>
+  <h2>Form check on people it never saw</h2>
+  <div class="body">
+    <div class="col">
+      <table class="t">
+        <thead><tr><th>Test (unseen people)</th><th>Result</th><th>Chance</th></tr></thead>
+        <tbody>
+          <tr><td>EC3D squat · ST-GCN<span class="sub">lab, leave one person out</span></td><td class="num">56 %</td><td class="num muted">20 %</td></tr>
+          <tr><td>EC3D lunge · random forest</td><td class="num">72 %</td><td class="num muted">33 %</td></tr>
+          <tr><td>EC3D plank · random forest</td><td class="num">83 %</td><td class="num muted">25 %</td></tr>
+          <tr><td>Gym good vs bad, 7 exercises<span class="sub">Mendeley, 26 people, balanced accuracy</span></td><td class="num">0.68</td><td class="num muted">0.50</td></tr>
+          <tr><td>Gym squats good vs bad<span class="sub">Mendeley, random forest</span></td><td class="num">0.73</td><td class="num muted">0.50</td></tr>
+        </tbody>
+      </table>
+      <p class="cap" style="margin-top:14px;">Best camera angle for squat mistakes: about 45° in front.</p>
+    </div>
+    <div class="col">
+      <video src="media/form_demo.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="cap">Correct vs knees inward, person never seen in training.</div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 2</span></div>
+</section>
+
+<!-- 9 · Model 2 pairs -->
+<section class="slide">
+  <div class="kicker">Model 2 · new people, new camera</div>
+  <h2>Same exercise, two forms</h2>
+  <p class="lead">Public clips. Wrong form scored lower on 2 of 3 pairs, still 2 of 3 when both clips are matched to the same tempo, so the model does not just react to speed.</p>
+  <div class="body">
+    <div class="col">
+      <video src="media/curls_10s_correct.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="panel" style="padding:16px 22px;"><span style="font-size:26px; font-weight:700; color:var(--accent);">P(correct) 0.53</span> <span class="muted" style="font-size:20px;">· correct curls</span></div>
+    </div>
+    <div class="col">
+      <video src="media/curls_10s_wrong.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="panel" style="padding:16px 22px;"><span style="font-size:26px; font-weight:700; color:#f07071;">P(correct) 0.11 → check form</span> <span class="muted" style="font-size:20px;">· swinging</span></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 2</span></div>
+</section>
+
+<!-- 10 · Model 3 how -->
+<section class="slide">
+  <div class="kicker">Model 3 · when to stop</div>
+  <h2>Every rep is compared with the first ones</h2>
+  <div class="body">
+    <div class="col" style="flex:1.35;">
+      <video src="media/m3_pushups.mp4" muted loop playsinline preload="metadata"></video>
+      <div class="cap">Our recording: speed stays flat for 12 reps, the last rep is 43 % slower → the coach says <b style="color:var(--warning)">Slow down</b>.</div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>How it decides</h3>
+        <ul class="clean">
+          <li><b>Speed per rep</b> · from the skeleton, causal (only past reps)</li>
+          <li><b>Speed loss</b> · vs your first reps / your own baseline</li>
+          <li><b>Slow down</b> · risk ≥ 0.20 once</li>
+          <li><b>Stop</b> · 2 reps in a row ≥ 0.20</li>
+          <li><b>Warm-up</b> · no cue on reps 1–3</li>
+          <li><b>Heart rate</b> · shown, used as context</li>
+        </ul>
+      </div>
+      <div class="panel"><p>Velocity loss is a standard fatigue marker in strength training; we measure it from the camera instead of a bar sensor.</p></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 3</span></div>
+</section>
+
+<!-- 10b · Model 3 on four people -->
+<section class="slide">
+  <div class="kicker">Model 3 · four people, one rule</div>
+  <h2>Warns when people slow down, quiet when they don't</h2>
+  <div class="body" style="flex-direction:column;gap:14px;">
+    <video src="media/m3_multi.mp4" muted loop playsinline preload="metadata" style="width:100%;max-height:540px;object-fit:contain;border-radius:14px;"></video>
+    <div class="cap">Iheb and Yassine (our gym), plus two videos sent by friends: a squat class and a push-up set. Same code, nothing tuned per person. Reps 1–3 are warm-up (grey, no cue).</div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 3 · four people</span></div>
+</section>
+
+<!-- 11 · Model 3 NO-GO -->
+<section class="slide">
+  <div class="kicker">Model 3 · what MM-Fit could not answer</div>
+  <h2>A learned fatigue model: NO-GO on MM-Fit</h2>
+  <p class="lead">We trained LR / boosting / GRU / TCN models and benchmarked them fairly. They did not beat a simple speed rule, and the reason is the data.</p>
+  <div class="body">
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="v bad">≈ 0</div><div class="l">speed loss at the end of MM-Fit sets</div><div class="s">people stop before they tire</div></div>
+        <div class="stat"><div class="v bad">1.0</div><div class="l">inside every 95 % CI</div><div class="s">later sets 4–8 % slower, lowest p = 0.15</div></div>
+      </div>
+      <div class="panel"><p>Only 2 exercises had usable fatigue signal. You cannot learn fatigue from sets that never reach it, so we stopped there and did not claim a win.</p></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>What we fixed on the way</h3>
+        <ul class="clean">
+          <li><b>Leaky control removed</b> · an exercise-only baseline looked good (0.773) because of leakage; re-scored, it fell to 0.383.</li>
+          <li><b>Claim withdrawn</b> · our early "beats apps" result did not survive a fair baseline.</li>
+          <li><b>Frozen protocol</b> · early-warning metric fixed before re-testing, thresholds chosen on validation only.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 3</span></div>
+</section>
+
+<!-- 12 · Model 3 real fatigue -->
+<section class="slide">
+  <div class="kicker">Model 3 · on data that does reach fatigue</div>
+  <h2>The stop rule works on labelled fatigue</h2>
+  <div class="body">
+    <div class="col" style="flex:1.45;">
+      <div class="chart-wrap panel" style="padding:22px 26px;">
+        <div class="legend" style="align-items:center;">
+          <span><i style="background:var(--series-1)"></i>fresh set</span>
+          <span><i style="background:var(--series-2)"></i>fatigued set</span>
+          <span style="color:var(--faint)">— — 0.80 = 20 % slower → stop zone</span>
+          <button class="table-toggle" data-for="tbl-els">Table</button>
+        </div>
+        <svg id="chart-els" width="100%" viewBox="0 0 860 380" role="img" aria-label="Rep speed versus own first set, per set, for 4 people. Fatigued sets are slower."></svg>
+        <table class="t data-table" id="tbl-els"></table>
+        <div class="cap">Elshafei biceps curls (Zenodo, CC BY 4.0) · wrist IMU · median rep speed of each set vs the person's first set · 4 real people.</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="v good">4/5</div><div class="l">fatigued sets stopped</div></div>
+        <div class="stat"><div class="v good">0/8</div><div class="l">fresh sets stopped</div></div>
+      </div>
+      <div class="stat"><div class="v acc" style="font-size:48px;">0.77× vs 1.04×</div><div class="l">rep speed, fatigued vs fresh</div><div class="s">rep time 1.76 s → 3.01 s</div></div>
+      <div class="stat"><div class="v good" style="font-size:48px;">0 / 12</div><div class="l">stops on long public sets without slowdown</div><div class="s">PushUpBench, up to 108 s: no false alarms</div></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Model 3 · external fatigue labels</span></div>
+</section>
+
+<!-- 13 · Big Data -->
+<section class="slide">
+  <div class="kicker">Big Data</div>
+  <h2>Spark for history, Kafka for live</h2>
+  <div class="body">
+    <div class="col">
+      <div class="panel chart-wrap" style="padding:22px 26px;">
+        <div class="legend" style="align-items:center;"><span>Spark sync of MM-Fit, 1,460,366 rows · seconds (lower is better)</span><button class="table-toggle" data-for="tbl-spark">Table</button></div>
+        <svg id="chart-spark" width="100%" viewBox="0 0 640 300" role="img" aria-label="Spark runtime: 57.7 s on 1 core, 40.9 s on 2 cores, 37.1 s on 4 cores"></svg>
+        <table class="t data-table" id="tbl-spark"></table>
+      </div>
+      <div class="panel"><p>Rep history: <b style="color:var(--ink)">5,918</b> MM-Fit reps + <b style="color:var(--ink)">269</b> own reps, with causal per-person baselines (Spark window functions).</p></div>
+    </div>
+    <div class="col">
+      <div class="stats">
+        <div class="stat"><div class="v acc">30</div><div class="l">pose messages / s</div><div class="s">topic pose.keypoints</div></div>
+        <div class="stat"><div class="v acc">75 ms</div><div class="l">median end to end</div><div class="s">camera frame → coach message</div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v acc">1.3 ms</div><div class="l">model latency per rep</div></div>
+        <div class="stat"><div class="v good">137</div><div class="l">tests pass</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Big Data</span></div>
+</section>
+
+<!-- 14 · Problems -->
+<section class="slide">
+  <div class="kicker">What went wrong</div>
+  <h2>Problems we faced</h2>
+  <div class="body" style="gap:28px; margin-top:26px;">
+    <div class="col" style="gap:20px;">
+      <div class="problem panel highlight" style="padding:20px 22px;"><div class="n">1</div><div><h4>Iheb's knee injury</h4><p>It <b>blocked us from recording our own training sessions</b> (planned: 3–6 weeks, sets to failure with effort ratings). We re-planned around MM-Fit video and within-session baselines.</p></div></div>
+      <div class="problem"><div class="n">2</div><div><h4>Public data never reaches fatigue</h4><p>MM-Fit sets end early, so a learned fatigue model had nothing to learn (NO-GO).</p></div></div>
+      <div class="problem"><div class="n">3</div><div><h4>Camera domain shift</h4><p>Our phone angle differs from MM-Fit: 0.88 → 0.70. Camera augmentation helped on public data.</p></div></div>
+      <div class="problem"><div class="n">4</div><div><h4>Weak ground truth on our sets</h4><p>Every set rated RPE 10 and reps typed as the default 10, so we do not claim own-data rep accuracy yet.</p></div></div>
+    </div>
+    <div class="col" style="gap:20px;">
+      <div class="problem"><div class="n">5</div><div><h4>Watch Bluetooth drops</h4><p>The heart-rate link dropped about every 30 s; we added faster reconnect and a fallback, but some sets have no HR.</p></div></div>
+      <div class="problem"><div class="n">6</div><div><h4>Windows tooling</h4><p>Kafka's native binaries would not run, so Kafka runs in Docker; Spark needed Hadoop winutils and storage outside OneDrive.</p></div></div>
+      <div class="problem"><div class="n">7</div><div><h4>Our own wrong numbers</h4><p>A cached "0.84 s" latency skipped pose extraction (real: 7.8 s), and a leaky control looked too good. Both corrected and reported.</p></div></div>
+      <div class="problem"><div class="n">8</div><div><h4>External data quality</h4><p>The fatigue dataset advertised 10 people; 6 sheets were copies. We used the 4 real recordings only.</p></div></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Problems</span></div>
+</section>
+
+<!-- 15 · Goals -->
+<section class="slide">
+  <div class="kicker">Honest scorecard</div>
+  <h2>Goals: reached and not reached</h2>
+  <table class="t" style="margin-top:22px; font-size:19px;">
+    <thead><tr><th style="width:34%">Goal</th><th style="width:18%">Target</th><th style="width:30%">Result</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>RQ1 · recognise exercises on new people</td><td>macro-F1 ≥ 0.85</td><td class="num">0.884</td><td><span class="tag good">✓ Reached</span></td></tr>
+      <tr><td>Count reps</td><td>MAE ≤ 0.50</td><td class="num">0.49 (MM-Fit) · 0.92 long sets</td><td><span class="tag good">✓ Reached</span></td></tr>
+      <tr><td>Form check beats the old squat mark</td><td>&gt; 53 %</td><td class="num">56 % lab · 0.73 gym squats</td><td><span class="tag good">✓ Reached</span></td></tr>
+      <tr><td>Live pipeline: station, Kafka, Spark, watch HR</td><td>working end to end</td><td class="num">75 ms e2e · 137 tests</td><td><span class="tag good">✓ Reached</span></td></tr>
+      <tr><td>Stop rule catches real fatigue</td><td>stop fatigued, not fresh</td><td class="num">4/5 fatigued · 0/8 fresh</td><td><span class="tag good">✓ Reached</span></td></tr>
+      <tr><td>RQ3 · personal baseline beats general</td><td>better AUC</td><td class="num">0.894 vs 0.840, 4 people</td><td><span class="tag warning">◐ Trend only</span></td></tr>
+      <tr><td>RQ4 · Model 1 on our phone</td><td>≥ 0.80 acc · ≥ 0.65 F1</td><td class="num">0.70 · 0.50</td><td><span class="tag critical">✗ Not reached</span></td></tr>
+      <tr><td>A learned fatigue model beats the rule</td><td>better than speed rule</td><td class="num">NO-GO on MM-Fit</td><td><span class="tag critical">✗ Not reached</span></td></tr>
+      <tr><td>RQ2 · heart rate improves fatigue detection</td><td>better than movement</td><td class="num">no data: HR missing when fatigued</td><td><span class="tag critical">✗ Open</span></td></tr>
+      <tr><td>Own sessions, several weeks</td><td>3–6 weeks to failure</td><td class="num">22 sets, 1 day (injury)</td><td><span class="tag critical">✗ Not reached</span></td></tr>
+    </tbody>
+  </table>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Scorecard</span></div>
+</section>
+
+<!-- 16 · Next -->
+<section class="slide">
+  <div class="kicker">Next</div>
+  <h2>What closes the open goals</h2>
+  <div class="body">
+    <div class="col">
+      <div class="panel"><h3>1 · Record to-failure sessions</h3><p>Once Iheb has recovered: sets with varied effort (RPE ≤ 7 and ≥ 9) on 3+ days. The protocol, the station and the quality gate are ready. This answers RQ2 and RQ3 on our own data.</p></div>
+      <div class="panel"><h3>2 · Adapt Model 1 to the phone</h3><p>Fine-tune on our labelled sets (leave one person out already set up: 0.75 → 0.92 for one of us).</p></div>
+    </div>
+    <div class="col">
+      <div class="panel"><h3>3 · Better form labels</h3><p>Fitness-AQA (real gym lifts, 7 error types) and QEVD coaching videos: both free for research, access on request.</p></div>
+      <div class="panel"><h3>4 · Calibrate per person</h3><p>Model 2 already compares a set with your usual score; it needs a few sets per person to settle.</p></div>
+    </div>
+  </div>
+  <div class="footer"><b>AI WORKOUT COACH</b><span>Next steps</span></div>
+</section>
+
+<!-- 17 · Thanks -->
+<section class="slide title-slide" style="justify-content:center; border-left: 12px solid var(--accent);">
+  <div class="kicker">Thank you</div>
+  <h1>Questions?</h1>
+  <p class="lead" style="margin-top:30px;">Live demo: gym station with iPhone + Galaxy Watch.<br>Full demo video: <span style="color:var(--ink)">reports/final/AI_Workout_Coach_Demo.mp4</span></p>
+  <p style="margin-top:30px; font-size:26px; color:var(--accent); font-weight:600;">Yassine Nemri · Iheb Lamouchi</p>
+</section>
+
+</div>
+<div id="tip"></div>
+<div class="hint">← → to navigate · <span id="count"></span></div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const SEC = ["intro","intro","intro","intro","intro","m1","m1","m2","m2","m3","m3","m3","m3","big","problems","goals","intro","intro"];
+slides.forEach((s, i) => s.dataset.sec = SEC[i] || "intro");
+let cur = 0;
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  const st = document.getElementById("stage");
+  st.style.transform = `translate(-${800 * s}px, -${450 * s}px) scale(${s})`;
+}
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((el, k) => {
+    el.classList.toggle("active", k === cur);
+    el.querySelectorAll("video").forEach(v => { if (k === cur) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
+  });
+  document.getElementById("count").textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, "", "#" + (cur + 1));
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  if (e.key === "Home") show(0);
+  if (e.key === "End") show(slides.length - 1);
+});
+addEventListener("resize", fit);
+
+// ---------- charts ----------
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.appendChild(n); return n; }
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, fill: "#9aa3b8", "font-size": 14, "font-family": "Segoe UI", ...attrs }, parent); t.textContent = s; return t; }
+function hover(node, html) {
+  node.addEventListener("mousemove", e => { tip.innerHTML = html; tip.style.display = "block"; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 14 + "px"; });
+  node.addEventListener("mouseleave", () => tip.style.display = "none");
+}
+// rounded data-end bar anchored on baseline
+function bar(g, x, y0, w, h, fill) {
+  const r = Math.min(4, h, w / 2);
+  const y = y0 - h;
+  const d = `M${x},${y0} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y0} Z`;
+  return el("path", { d, fill }, g);
+}
+
+// Elshafei: speed vs own first set, sets after the baseline
+const els = [
+  ["P0", 1, 0, 1.17], ["P0", 2, 0, 1.13], ["P0", 3, 1, 0.75],
+  ["P1", 1, 0, 0.91], ["P1", 2, 0, 0.89], ["P1", 3, 1, 0.77], ["P1", 4, 1, 0.72],
+  ["P3", 1, 0, 1.04], ["P3", 2, 0, 1.05], ["P3", 3, 1, 1.28],
+  ["P4", 1, 0, 1.03], ["P4", 2, 0, 1.12], ["P4", 3, 1, 0.79],
+];
+const stops = { "P0-3": 5, "P1-3": 8, "P1-4": 3, "P4-3": 3 };
+(function () {
+  const svg = document.getElementById("chart-els");
+  const L = 56, R = 846, T = 16, B = 320, ymax = 1.4;
+  const y = v => B - (v / ymax) * (B - T);
+  for (const v of [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4]) {
+    el("line", { x1: L, x2: R, y1: y(v), y2: y(v), stroke: "#232b3b", "stroke-width": 1 }, svg);
+    txt(svg, L - 10, y(v) + 5, v.toFixed(1) + "×", { "text-anchor": "end" });
+  }
+  el("line", { x1: L, x2: R, y1: y(0.8), y2: y(0.8), stroke: "#9aa3b8", "stroke-width": 1.5, "stroke-dasharray": "6 5" }, svg);
+  const groups = ["P0", "P1", "P3", "P4"];
+  const gap = 34, bw = 44, inner = 2;
+  let x = L + 22;
+  for (const p of groups) {
+    const rows = els.filter(r => r[0] === p);
+    const x0 = x;
+    for (const [person, s, fat, v] of rows) {
+      const b = bar(svg, x, B, bw, y(0) - y(v), fat ? "var(--series-2)" : "var(--series-1)");
+      const key = `${person}-${s}`;
+      const stopTxt = fat ? (stops[key] ? `coach: Stop at rep ${stops[key]}` : "coach: no stop (missed)") : "coach: no stop";
+      hover(b, `<b>${person} · set ${s}</b> · ${fat ? "fatigued" : "fresh"}<br>speed ${v.toFixed(2)}× own first set<br>${stopTxt}`);
+      if (fat) txt(svg, x + bw / 2, y(v) - 8, v.toFixed(2) + "×", { "text-anchor": "middle", fill: "#eef1f8", "font-size": 14, "font-weight": 600 });
+      x += bw + inner;
+    }
+    txt(svg, (x0 + x - inner) / 2, B + 26, p, { "text-anchor": "middle", fill: "#eef1f8", "font-size": 15, "font-weight": 600 });
+    x += gap;
+  }
+  txt(svg, L, B + 52, "P3's fatigued set is the one the rule missed (short, noisy sets for this person).", { "font-size": 13, fill: "#6b7489" });
+  const t = document.getElementById("tbl-els");
+  t.innerHTML = "<thead><tr><th>Person</th><th>Set</th><th>Label</th><th>Speed vs first set</th><th>Coach</th></tr></thead><tbody>" +
+    els.map(([p, s, f, v]) => `<tr><td>${p}</td><td>${s}</td><td>${f ? "fatigued" : "fresh"}</td><td class="num">${v.toFixed(2)}×</td><td>${f ? (stops[p + "-" + s] ? "Stop at rep " + stops[p + "-" + s] : "no stop") : "no stop"}</td></tr>`).join("") + "</tbody>";
+})();
+
+// Spark runtime
+(function () {
+  const data = [["1 core", 57.7], ["2 cores", 40.9], ["4 cores", 37.1]];
+  const svg = document.getElementById("chart-spark");
+  const L = 50, R = 620, T = 20, B = 250, ymax = 60;
+  const y = v => B - (v / ymax) * (B - T);
+  for (const v of [0, 20, 40, 60]) {
+    el("line", { x1: L, x2: R, y1: y(v), y2: y(v), stroke: "#232b3b" }, svg);
+    txt(svg, L - 10, y(v) + 5, v + " s", { "text-anchor": "end" });
+  }
+  const bw = 110, step = (R - L) / data.length;
+  data.forEach(([k, v], i) => {
+    const x = L + i * step + (step - bw) / 2;
+    const b = bar(svg, x, B, bw, y(0) - y(v), "var(--series-1)");
+    hover(b, `<b>${k}</b><br>${v} s for 1,460,366 rows`);
+    txt(svg, x + bw / 2, y(v) - 10, v + " s", { "text-anchor": "middle", fill: "#eef1f8", "font-size": 16, "font-weight": 600 });
+    txt(svg, x + bw / 2, B + 26, k, { "text-anchor": "middle", fill: "#eef1f8", "font-size": 15 });
+  });
+  document.getElementById("tbl-spark").innerHTML = "<thead><tr><th>Cores</th><th>Seconds</th></tr></thead><tbody>" + data.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("") + "</tbody>";
+})();
+
+document.querySelectorAll(".table-toggle").forEach(b => b.addEventListener("click", () => {
+  const t = document.getElementById(b.dataset.for);
+  const svg = t.previousElementSibling;
+  const showing = t.classList.toggle("show");
+  svg.style.display = showing ? "none" : "";
+  b.textContent = showing ? "Chart" : "Table";
+}));
+
+fit();
+show(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+</script>
+</body>
+</html>
