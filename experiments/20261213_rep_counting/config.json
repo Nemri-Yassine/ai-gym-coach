@@ -1,0 +1,7 @@
+{
+  "fps": 30,
+  "signal": "per-exercise: legs / arms / pca, smooth9",
+  "prominence": 0.3,
+  "min_seconds": 0.6,
+  "git_commit": "2460ef8bdfc4168e3309b8a94422426d4dcaffa5"
+}

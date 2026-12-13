@@ -73,7 +73,7 @@ class PolicyV2:
     - Stop only if risk ≥ stop for **2 reps in a row**.
     - Slow if risk ≥ slow (single rep OK).
     - Form cue only if confidence ≥ 0.6 and same verdict on 2 consecutive reps.
-    - At most one message per rep; 2-rep cooldown after any message.
+    - At most one message per rep; 2-rep cooldown after any message (Stop is never held back by it).
     """
 
     def __init__(self, selected=None, selected_path=None, good_every=3):
@@ -101,6 +101,7 @@ class PolicyV2:
         self._form_streak = 0
         self._last_form = None
         self._cooldown = 0
+        self._good_count = 0  # per set: otherwise the timing of "Good rep" depends on earlier sets
 
     def decide(self, risk=0.0, form_mistake=None, form_prob=0.0, rep_idx=None):
         if rep_idx is None:
@@ -121,7 +122,9 @@ class PolicyV2:
         else:
             self._stop_streak = 0
 
-        if fatigue_allowed and self._stop_streak >= 2 and self._cooldown == 0:
+        # Stop is a safety cue: it is never held back by the cooldown of an earlier message
+        # (otherwise "Slow down" on rep k silences a deserved Stop on rep k+1).
+        if fatigue_allowed and self._stop_streak >= 2:
             d = Decision("stop", "Stop the set.", 3)
         elif fatigue_allowed and risk >= self.slow_thresh and self._cooldown == 0:
             d = Decision("slow", "Slow down, control the movement.", 2)
@@ -145,7 +148,9 @@ class PolicyV2:
 
         if d.type != "none":
             self._last_message = d.message
-            self._cooldown = 2
+            # Only cues start the cooldown: an encouraging "Good rep" must never mute a fatigue cue.
+            if d.type != "good":
+                self._cooldown = 2
             if d.type == "stop":
                 self._stop_streak = 0
         return d

@@ -23,7 +23,10 @@ from awc.models.m1_recognition import M1Model
 log = logging.getLogger("awc.station.analyze")
 
 WINDOW, HOP = 90, 45
-PRIMARY = "m1_transformer_pose"
+# Camera-augmented transformer (reports/m1_camera.md): MM-Fit unseen macro-F1 0.836 -> 0.884, own-set
+# macro-F1 0.46 -> 0.50, same own set accuracy. The plain checkpoint is the fallback when it is missing.
+PRIMARY = "m1_transformer_pose_aug"
+PRIMARY_FALLBACK = "m1_transformer_pose"
 # Old EC3D-only M2 was uncalibrated on our camera (P(correct)≈0.06 on correct squats), so form was
 # hidden. Model 2 v2 (models/m2_gym.pickle, trained on real gym people) is shown when present.
 FORM_CALIBRATED = False
@@ -38,6 +41,8 @@ def analysis_path(person: str, session_folder: str, set_n: int) -> Path:
 
 def _load_m1():
     path = MODELS / f"{PRIMARY}.pt"
+    if not path.is_file():
+        path = MODELS / f"{PRIMARY_FALLBACK}.pt"
     if not path.is_file():
         return None
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
@@ -194,6 +199,35 @@ def _pose_from_session(session_dir: Path, set_n: int, person: str, session_folde
     return pose, hr, hr_mask, source
 
 
+_COACH = None
+
+
+def _coach_on_set(pose_n, exercise: str, kin) -> tuple[list, dict]:
+    """Model 3 on a finished set, with the same rule and policy as the live coach.
+
+    Returns per-rep risk (speed loss vs the first reps, 0 = as fast) and the coach's decision.
+    """
+    global _COACH
+    from awc.coach.live import _decide_on_set, _risk_from_kinematics
+    from awc.coach.policy import PolicyV2, load_m3v2_selected
+    from awc.coach.voice import Voice
+    if _COACH is None:
+        _COACH = load_m3v2_selected()
+    selected = _COACH
+    # A fresh policy per set: the policy keeps state (streaks, cooldowns) that must not leak
+    # from one set into the next, or every set after the first can stay silent.
+    policy, voice = PolicyV2(selected=selected), Voice(enabled=False)
+    risk = [_risk_from_kinematics(kin, i, selected=selected) for i in range(len(kin))]
+    risk = [None if not np.isfinite(r) else round(float(r), 3) for r in risk]
+    msgs, _lat = _decide_on_set(pose_n, exercise, None, policy, voice, selected=selected)
+    slow = [m["rep"] + 1 for m in msgs if "slow" in (m.get("msg") or "").lower()]
+    stop = [m["rep"] + 1 for m in msgs if "stop" in (m.get("msg") or "").lower()]
+    verdict = "stop" if stop else ("slow" if slow else "keep")
+    return risk, {"verdict": verdict, "first_slow_rep": slow[0] if slow else None,
+                  "first_stop_rep": stop[0] if stop else None,
+                  "threshold": float(selected.get("stop", 0.20) if isinstance(selected, dict) else 0.20)}
+
+
 def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
                 session_folder: str | None = None, *,
                 use_cache: bool = True, live_fast: bool | None = None,
@@ -245,6 +279,7 @@ def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
     form_score = None
     vl_v2_last = None
     coach_risk = None
+    rep_risk, coach = [], None
     t0 = time.perf_counter()
     pose_n = None
     if len(finite) >= 16 and exercise != "non_activity":
@@ -257,6 +292,10 @@ def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
             if ok and np.isfinite(ok[-1].get("vl_v2", np.nan)):
                 vl_v2_last = float(ok[-1]["vl_v2"])
                 coach_risk = float(max(0.0, ok[-1].get("vl_v2_smooth", ok[-1]["vl_v2"])))
+            try:
+                rep_risk, coach = _coach_on_set(pose_n, exercise, kin)
+            except Exception:  # noqa: BLE001 - the card still shows Models 1-2
+                rep_risk, coach = [], None
     t_reps = time.perf_counter() - t0
 
     t0 = time.perf_counter()
@@ -299,6 +338,8 @@ def analyze_set(session_dir: Path, set_n: int, person: str | None = None,
         "reps": int(n_reps),
         "vl_v2_last": None if vl_v2_last is None else round(vl_v2_last, 3),
         "coach_risk": None if coach_risk is None else round(coach_risk, 3),
+        "rep_risk": rep_risk,
+        "coach": coach,
         "form_score": None if form_score is None else round(float(form_score), 3),
         "form_shown": bool(show_form),
         "form": form,

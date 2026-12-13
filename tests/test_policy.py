@@ -42,9 +42,14 @@ def test_policy_v2_gating_hysteresis_cooldown(tmp_path):
     # one high risk alone does not stop (needs 2 in a row)
     d = p.decide(risk=0.95, rep_idx=3)
     assert d.type == "slow"  # slow fires on single; stop needs streak
-    # cooldown after message
+    # a second rep over the stop threshold right after: Stop is never held back by the cooldown
     d = p.decide(risk=0.95, rep_idx=4)
-    assert d.type == "none"
+    assert d.type == "stop"
+
+    # cooldown still holds back a repeated Slow down
+    pc = PolicyV2(selected_path=path, good_every=99)
+    assert pc.decide(risk=0.5, rep_idx=3).type == "slow"   # 0.4 <= risk < 0.7
+    assert pc.decide(risk=0.5, rep_idx=4).type == "none"   # cooldown
 
     p2 = PolicyV2(selected_path=path, good_every=99)
     p2.decide(risk=0.95, rep_idx=3)  # slow + cooldown

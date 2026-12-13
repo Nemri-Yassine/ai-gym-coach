@@ -21,6 +21,7 @@ SMOOTH = 9
 MIN_SECONDS = 0.6
 PROMINENCE = 0.3
 ARMS_TOGETHER_CORR = 0.5
+MIN_RANGE = 0.05  # normalised units; real reps measured 0.07 (box push-ups, ankles) to 6.6, a wobbling still clip 0.03
 
 R_SHOULDER, R_WRIST, L_SHOULDER, L_WRIST = 2, 4, 5, 7
 R_ANKLE, L_ANKLE = 10, 13
@@ -104,7 +105,10 @@ def _count_on(signal, fps):
         valleys.append(int(a + np.argmin(used[a:b + 1])))
     valleys.append(int(chosen[-1] + np.argmin(used[chosen[-1]:])))
     boundaries = [(valleys[i], valleys[i + 1]) for i in range(len(chosen))]
-    return int(len(chosen)), boundaries
+    # Absolute floor: prominence is relative to the clip's own spread, so a clip with no real
+    # movement (a still person, a wobbling dumbbell) would otherwise still "find" reps.
+    boundaries = [(a, b) for a, b in boundaries if float(np.ptp(used[a:b + 1])) >= MIN_RANGE]
+    return int(len(boundaries)), boundaries
 
 
 def _count_arms(pose, fps):

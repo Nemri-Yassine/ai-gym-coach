@@ -1,0 +1,21 @@
+{"t": "2026-12-13T00:06:51", "elapsed_s": 0.0, "phase": "session", "unit": "yassine/2026-11-10_SQUAT import", "status": "skipped"}
+{"t": "2026-12-13T00:06:51", "elapsed_s": 0.0, "phase": "session", "unit": "yassine/2026-11-10_SQUAT pose", "status": "cached", "ran": 0, "cached": 2}
+{"t": "2026-12-13T00:07:07", "elapsed_s": 16.0, "phase": "session", "unit": "yassine/2026-11-10_SQUAT manifest_spark", "status": "ran", "rep_rows": 269}
+{"t": "2026-12-13T00:07:08", "elapsed_s": 17.3, "phase": "session", "unit": "yassine/2026-11-10_SQUAT models", "status": "ran", "sets": 2}
+{"t": "2026-12-13T00:07:08", "elapsed_s": 17.3, "phase": "session", "unit": "yassine/2026-11-10_SQUAT m3_eval", "status": "failed"}
+{"t": "2026-12-13T00:07:08", "elapsed_s": 17.3, "phase": "session", "unit": "yassine/2026-11-10_SQUAT report", "status": "ran"}
+{"t": "2026-12-13T00:07:08", "elapsed_s": 17.3, "phase": "session", "unit": "yassine/2026-11-10_SQUAT log", "status": "ran", "sets": 2}
+{"t": "2026-12-13T00:07:27", "elapsed_s": 0.0, "phase": "session", "unit": "yassine/2026-11-10_SQUAT import", "status": "skipped"}
+{"t": "2026-12-13T00:07:27", "elapsed_s": 0.0, "phase": "session", "unit": "yassine/2026-11-10_SQUAT pose", "status": "cached", "ran": 0, "cached": 2}
+{"t": "2026-12-13T00:07:31", "elapsed_s": 3.8, "phase": "session", "unit": "yassine/2026-11-10_SQUAT manifest_spark", "status": "ran", "rep_rows": 269}
+{"t": "2026-12-13T00:07:33", "elapsed_s": 5.2, "phase": "session", "unit": "yassine/2026-11-10_SQUAT models", "status": "ran", "sets": 2}
+{"t": "2026-12-13T00:07:33", "elapsed_s": 5.2, "phase": "session", "unit": "yassine/2026-11-10_SQUAT m3_eval", "status": "ran"}
+{"t": "2026-12-13T00:07:33", "elapsed_s": 5.2, "phase": "session", "unit": "yassine/2026-11-10_SQUAT report", "status": "ran"}
+{"t": "2026-12-13T00:07:33", "elapsed_s": 5.2, "phase": "session", "unit": "yassine/2026-11-10_SQUAT log", "status": "ran", "sets": 2}
+{"t": "2026-12-13T00:11:56", "elapsed_s": 0.0, "phase": "session", "unit": "partner/2026-11-10_PUSHUP import", "status": "skipped"}
+{"t": "2026-12-13T00:11:56", "elapsed_s": 0.0, "phase": "session", "unit": "partner/2026-11-10_PUSHUP pose", "status": "cached", "ran": 0, "cached": 1}
+{"t": "2026-12-13T00:12:05", "elapsed_s": 9.0, "phase": "session", "unit": "partner/2026-11-10_PUSHUP manifest_spark", "status": "ran", "rep_rows": 269}
+{"t": "2026-12-13T00:12:07", "elapsed_s": 11.1, "phase": "session", "unit": "partner/2026-11-10_PUSHUP models", "status": "ran", "sets": 1}
+{"t": "2026-12-13T00:12:07", "elapsed_s": 11.1, "phase": "session", "unit": "partner/2026-11-10_PUSHUP m3_eval", "status": "ran"}
+{"t": "2026-12-13T00:12:08", "elapsed_s": 12.1, "phase": "session", "unit": "partner/2026-11-10_PUSHUP report", "status": "ran"}
+{"t": "2026-12-13T00:12:08", "elapsed_s": 12.1, "phase": "session", "unit": "partner/2026-11-10_PUSHUP log", "status": "ran", "sets": 1}

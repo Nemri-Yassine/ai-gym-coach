@@ -169,6 +169,18 @@ input,select{background:var(--bg);border:1px solid var(--line);border-radius:10p
         <button class="btn link" id="discard">discard this set</button>
       </div>
       <p class="sub" id="modelHint" style="margin-top:10px;color:#1E4BD2">Model suggestion will appear here after the video is saved (never written into sets.csv).</p>
+      <div id="coachCard" hidden style="margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#0F161E">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+          <div><span class="sub" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Model 3 · speed of every rep vs your first reps</span></div>
+          <div id="coachVerdict" style="font:800 30px/1 system-ui"></div>
+        </div>
+        <svg id="coachBars" viewBox="0 0 600 170" style="width:100%;height:auto;margin-top:8px" role="img" aria-label="Speed loss per rep"></svg>
+        <div class="sub" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">
+          <span>● <span style="color:var(--ok)">keep going</span> &lt; 10 % slower</span>
+          <span>● <span style="color:var(--warn)">tiring</span> 10–20 %</span>
+          <span>● <span style="color:var(--rec)">≥ 20 %</span> → Slow down · twice in a row → Stop</span>
+        </div>
+      </div>
     </div>
 
     <div class="card" style="margin-top:12px">
@@ -327,7 +339,40 @@ $("#endSession").onclick = async () => {
   if (!confirm("End this session?")) return;
   await api("/api/session/end", {}); location.reload();
 };
-$("#repMinus").onclick = () => { S.reps = Math.max(1, (S.reps ?? 1) - 1); paintReps(); updateSaveBtn(); };
+// Model 3 card: one bar per rep (speed loss vs the first reps) + the coach's decision.
+let coachKey = null;
+function paintCoach(a) {
+  const card = $("#coachCard");
+  if (!a || !Array.isArray(a.rep_risk) || !a.rep_risk.length) { card.hidden = true; coachKey = null; return; }
+  const key = `${a.session_folder}/${a.set}/${a.rep_risk.join(",")}`;
+  card.hidden = false;
+  if (key === coachKey) return;
+  coachKey = key;
+  const c = a.coach || {}, th = c.threshold || 0.2;
+  const V = { keep: ["Keep going", "var(--ok)"], slow: [`Slow down · rep ${c.first_slow_rep}`, "var(--warn)"],
+              stop: [`Stop · rep ${c.first_stop_rep}`, "var(--rec)"] }[c.verdict || "keep"];
+  $("#coachVerdict").textContent = V[0]; $("#coachVerdict").style.color = V[1];
+  const r = a.rep_risk, n = r.length, W = 600, H = 170, L = 40, B = 140, T = 10, ymax = 0.5;
+  const y = v => B - Math.min(ymax, Math.max(0, v)) / ymax * (B - T);
+  const slot = (W - L - 6) / n, bw = Math.min(40, slot * 0.7);
+  let s = "";
+  for (const v of [0, 0.1, 0.2, 0.3, 0.4, 0.5])
+    s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#26313C"/><text x="${L - 6}" y="${y(v) + 4}" fill="#8C9AA7" font-size="11" text-anchor="end">${v * 100}%</text>`;
+  s += `<line x1="${L}" x2="${W}" y1="${y(th)}" y2="${y(th)}" stroke="#FF5A5F" stroke-dasharray="5 4"/>`;
+  r.forEach((v, i) => {
+    const x = L + i * slot + (slot - bw) / 2;
+    if (v == null) { s += `<text x="${x + bw / 2}" y="${B - 4}" fill="#8C9AA7" font-size="11" text-anchor="middle">–</text>`; }
+    else {
+      const col = v >= th ? "#FF5A5F" : (v >= th / 2 ? "#EFB043" : "#4CC487");
+      const top = Math.min(y(v), B - 3);
+      s += `<rect x="${x}" y="${top}" width="${bw}" height="${B - top}" rx="4" fill="${col}"><title>rep ${i + 1}: ${Math.round(v * 100)} % slower than your first reps</title></rect>`;
+    }
+    s += `<text x="${x + bw / 2}" y="${B + 16}" fill="#8C9AA7" font-size="12" text-anchor="middle">${i + 1}</text>`;
+  });
+  $("#coachBars").innerHTML = s;
+}
+
+$("#repMinus").onclick =() => { S.reps = Math.max(1, (S.reps ?? 1) - 1); paintReps(); updateSaveBtn(); };
 $("#repPlus").onclick = () => { S.reps = (S.reps ?? 0) + 1; paintReps(); updateSaveBtn(); };
 document.addEventListener("input", e => {
   if (e.target && e.target.id === "repsInput") {
@@ -519,6 +564,7 @@ setInterval(async () => {
   if (a && a.summary) $("#modelHint").textContent = a.summary;
   else if (a && a.status === "running") $("#modelHint").textContent = "analysing…";
   else if (!$("#details").hidden) $("#modelHint").textContent = "Model suggestion will appear here after the video is saved (never written into sets.csv).";
+  paintCoach(a && a.summary ? a : null);
 }, 500);
 </script>
 </body>
