@@ -1,16 +1,226 @@
 # AI Workout Coach
 
-**Most apps tell you what you did. Ours tells you when to stop.**
+**Most fitness apps tell you what you did. Ours tells you when to stop.**
 
-An AI coach that watches you train with a **phone camera** and a **smartwatch** (Galaxy Watch 7). It recognizes the exercise, counts reps, checks the form of every rep, and compares today's session with **your own past sessions** to say *stop* before fatigue turns into injury.
+A coach that watches you train through a **phone camera** (plus a **Galaxy Watch 7** for heart rate). It recognises the exercise, counts the reps, checks the form, and, rep after rep, compares your speed with your own first reps to say **Keep going**, **Slow down** or **Stop** before fatigue turns into injury.
 
-Course project · Deep Learning & Big Data · 2026–2027
+Course project · Deep Learning & Big Data · 2026–2027 · **Team:** Yassine Nemri ([@Nemri-Yassine](https://github.com/Nemri-Yassine)) · Iheb Lamouchi ([@iheblam](https://github.com/iheblam))
 
-**Team:** Yassine Nemri ([@Nemri-Yassine](https://github.com/Nemri-Yassine)) · Iheb Lamouchi ([@iheblam](https://github.com/iheblam))
+<p align="center"><img src="docs/readme/model3_coach.gif" width="900" alt="Model 3 on our own recordings: Iheb's shoulder press ends with STOP at rep 16, Yassine's squats stay on Keep going"></p>
+<p align="center"><sub>Model 3 on our own gym recordings. Each bar is one rep, compared with that person's own first reps. Iheb's shoulder press slows down at the end → <b>Stop at rep 16</b>. Yassine's squats stay steady → <b>Keep going</b>, no false alarm.</sub></p>
 
 ---
 
-## Progress
+## Where we stand (2026-12-13, the day before the final validation)
+
+| Part | Status | One-line result |
+|---|---|---|
+| **Model 1** · which exercise + rep counting | ✅ done | macro-F1 **0.884** on people never seen in training (MM-Fit); **0.70** set accuracy on our own phone videos; reps MAE **0.49** |
+| **Model 2** · is the form correct? | ✅ done (limited) | EC3D leave-one-person-out: squat 56 %, lunge 72 %, plank 83 %; wrong form scored lower on 2 of 3 test pairs |
+| **Model 3** · when to stop | ✅ done (rule) | Learned models were a **NO-GO** on MM-Fit (too little fatigue in the data). The coach uses a speed-loss rule: on labelled fatigue data it stops **4/5 fatigued sets and 0/8 fresh sets** |
+| **Big Data** · Spark + Kafka | ✅ done | 1.46 M sensor rows synced with Spark, 5,918 reps in the rep table; Kafka pose stream ~30 msg/s, 75 ms median end-to-end |
+| **Gym station** · iPhone → laptop, live | ✅ done | After each set: exercise, reps, form and a Model 3 card with one bar per rep |
+| **Own data** | ⚠️ partial | 22 sets from 2 people (Nov 10). Iheb then got a knee injury, so we could not record sets to failure ourselves |
+| **Final report** | ✅ done | [`reports/final/report/AI_Workout_Coach_Report.pdf`](reports/final/report/AI_Workout_Coach_Report.pdf) (15 pages) |
+| **Slides** | ✅ done | [`reports/final/deck/index.html`](reports/final/deck/index.html) (18 slides, open in a browser) |
+| **Talk notes** | ✅ done | [`docs/validation_runsheet.md`](docs/validation_runsheet.md): what to say, video timeline, numbers, expected questions |
+| **Tests** | ✅ | `pytest`: **137 passed, 1 skipped** |
+
+**For writing a report from this repo**, start with these, in order:
+
+1. [`docs/validation_runsheet.md`](docs/validation_runsheet.md): the whole story in one page + the numbers to quote.
+2. [`reports/final/report/AI_Workout_Coach_Report.pdf`](reports/final/report/AI_Workout_Coach_Report.pdf): the full written report (the `.docx` next to it is editable).
+3. The per-topic reports in [`reports/`](reports/) (table at the end of this README). Every number there comes from a script and an `experiments/<date>_<name>/metrics.json`.
+
+---
+
+## How it works
+
+<p align="center"><img src="docs/readme/pipeline.png" width="850" alt="Pipeline: camera and watch → skeleton → Model 1 → Model 2 → Model 3 → coach"></p>
+
+```
+Phone camera ──► skeleton (18 joints, MediaPipe, 30 fps) ─┐
+Galaxy Watch 7 ─► heart rate (BLE) ───────────────────────┤  Kafka topics (live)
+                                                          ▼
+      Model 1  which exercise? where does each rep start and end?
+                                                          ▼
+      Model 2  is the form of this set correct?
+                                                          ▼
+      Model 3  is this rep slower than your own first reps?   ◄── Spark (rep table, history)
+                                                          ▼
+                 Coach:  "Keep going" · "Slow down" · "Stop"
+```
+
+Every model works on the **skeleton only** (18 body joints per frame), never on raw pixels. The skeleton is normalised (centred on the hips, scaled by body size), so the same model works for any person, camera distance and phone.
+
+### Model 1 · exercise recognition and rep counting
+
+<p align="center"><img src="docs/readme/model1_reps.gif" width="420" alt="Yassine doing squats with the skeleton and rep count overlaid"></p>
+
+- **Input:** windows of 90 frames (3 s) of the skeleton, optionally + the watch's wrist motion.
+- **Model:** a small **Transformer** over time (we also benchmarked CNN and LSTM: [`reports/m1_benchmark.md`](reports/m1_benchmark.md)). Trained on **MM-Fit** (10 exercises + "no exercise"), tested on people the model has never seen.
+- **Camera augmentation** (Dec 12): during training we rotate the skeleton up to ~70°, mirror it, add MediaPipe-like noise and change the tempo, so it survives real phones. Unseen-people macro-F1 went **0.836 → 0.884** ([`reports/m1_camera.md`](reports/m1_camera.md)).
+- **Rep counting** is not learned: we follow one exercise-specific signal (e.g. hip height for squats, wrist height for curls), smooth it, and count peaks with a minimum range. MAE **0.49 reps/set** on 616 MM-Fit sets ([`reports/rep_counting.md`](reports/rep_counting.md)).
+- **On our own phone:** 0.70 set accuracy. Known confusions: lateral raises ↔ jumping jacks, triceps ↔ rows (the arm paths look alike from the front).
+
+<p align="center"><img src="docs/readme/m1_confusion_own.png" width="520" alt="Model 1 confusion matrix on our own recordings"></p>
+
+### Model 2 · form check
+
+- **Data:** EC3D (good vs bad reps with the mistake named) and a Mendeley gym dataset.
+- **Model:** an ensemble of random forest + gradient boosting on joint-angle features + a temporal CNN, gives **P(correct)** per set ([`reports/m2_benchmark.md`](reports/m2_benchmark.md), [`reports/m2_gym_windows.md`](reports/m2_gym_windows.md)).
+- **Results:** leave-one-person-out squat 56 %, lunge 72 %, plank 83 %. On paired test clips (correct vs wrong), the wrong one scored lower for curls (0.53 vs 0.11) and squats, not push-ups; the result held when both clips were forced to the same tempo, so it is not just reacting to speed ([`reports/test_clips.md`](reports/test_clips.md)).
+- **Limit:** variants it never saw (push-ups on handles, knee push-ups) come out "unsure / check form".
+
+### Model 3 · when to stop (the main idea)
+
+<p align="center"><img src="docs/readme/elshafei_sets.png" width="700" alt="Elshafei curls: fatigued sets are slower than the person's fresh baseline"></p>
+<p align="center"><sub>Labelled fatigue data (Elshafei curls): fatigued sets (red) run well below the person's own fresh speed.</sub></p>
+
+For every rep, Model 1 gives the start and end. We measure the **lifting speed** of that rep (mean concentric velocity of the moving joint, from the skeleton) and compare it with **the same person's first reps of the set**:
+
+```
+speed loss of rep k = 1 − speed(rep k) / speed(first reps)
+```
+
+The coach then applies one rule (`src/awc/coach/policy.py`, thresholds in `models/m3v2_selected.json`):
+
+| Situation | Cue |
+|---|---|
+| Reps 1–3 | nothing: they are the person's own baseline (grey bars) |
+| A rep ≥ **20 %** slower than the baseline | **"Slow down"** |
+| **2 reps in a row** ≥ 20 % slower | **"Stop"** |
+| After any cue | a 2-rep pause before the next cue, but **Stop is never held back** by it |
+
+- **Why a rule and not a neural network?** We trained LR / boosting / GRU / TCN models on MM-Fit (`reports/m3_v2_benchmark.md`), then checked whether MM-Fit actually contains fatigue: it mostly does not (people stop long before failure), so the learned models had nothing real to learn. We wrote that down as a **NO-GO** ([`reports/m3_fatigue_presence.md`](reports/m3_fatigue_presence.md)) instead of reporting a fake score. Velocity loss is a standard fatigue marker in strength training (≈20 % loss is a common stop point), so the rule is grounded and explainable.
+- **Does it work on real fatigue?** On the **Elshafei** curls dataset, where every set is labelled fresh or fatigued: fatigued reps run at **0.77×** the person's baseline speed (fresh 1.04×), and the rule stops **4 of 5 fatigued sets and 0 of 8 fresh ones** ([`reports/m3_elshafei.md`](reports/m3_elshafei.md)). Only 4 independent people, so it is a strong sign, not proof.
+- **Does it cry wolf?** 0 Stops on 12 long public sets without a slowdown ([`reports/m3_pushupbench.md`](reports/m3_pushupbench.md)) and 0/6 on the test clips.
+- **Personal baseline (RQ3):** on Elshafei, comparing with your own fresh reps gives AUC 0.894 vs 0.840 for a general model: a trend, CIs overlap.
+- **Heart rate (RQ2):** still open. MM-Fit shows no gain, and Elshafei has no HR in most fatigued sets.
+
+**The four-person demo** (slide 11 and the demo video, kept local, see below):
+
+| Person | Set | Coach |
+|---|---|---|
+| Iheb (our gym) | Shoulder press, 17 reps | Slow down rep 15 → **Stop rep 16** |
+| A friend's squat class | Squats, slow then "Faster!", 23 reps | **Slow down rep 8** (she slows the tempo on purpose: the rule cannot know that) |
+| Yassine (our gym) | Squats, 10 reps | **Keep going** |
+| A friend's push-up video | Push-ups on handles, 17 reps | speed drops 23–46 % from rep 9 → Slow down rep 10, **Stop rep 11** |
+
+### Big Data part
+
+- **Spark** (`src/awc/bigdata/`): syncs all MM-Fit sensor streams (1,460,366 rows; 57.7 s → 37.1 s from 1 to 4 cores) and builds the per-rep table with window functions (each rep compared with earlier reps / sets of the same person and exercise).
+- **Kafka** (`src/awc/streaming/`): topics `pose.keypoints`, `watch.hr`, `coach.events`; the coach consumes pose + HR and publishes cues. Measured ~30 pose msg/s, 75 ms median end-to-end ([`docs/kafka_setup.md`](docs/kafka_setup.md)).
+
+### Gym station (the live demo)
+
+<p align="center"><img src="docs/readme/station.jpg" width="700" alt="Gym station control page"></p>
+
+`python -m awc.station`: the iPhone films over Wi-Fi (HTTPS + WebSocket), the watch streams heart rate, and after each set the laptop shows the exercise, the rep count, the form verdict and the Model 3 card (a bar per rep + Keep going / Slow down / Stop). Live analysis takes about 8 s per set (MediaPipe on the CPU). Guide: [`docs/gym_station.md`](docs/gym_station.md).
+
+---
+
+## Honest limits
+
+- **No own sets to failure.** Iheb's knee injury stopped our recordings after Nov 10; all our own sets are RPE 10 or unlabelled, so we cannot train or fully test Model 3 on our own data. The to-failure plan is ready: [`docs/m3_recording_plan.md`](docs/m3_recording_plan.md).
+- **Model 3 sees speed, not intention.** A deliberately slow tempo looks like fatigue (the squat class). Rep "outlier" filtering uses the whole set, so trimming a video can change a cue.
+- **Model 1 on real phones** (0.70) is below the MM-Fit score (0.884).
+- **Model 2** has no form labels for most real videos; its verdicts there are qualitative.
+- **AI-generated clips** (`reports/ai_gym_clips.md`) and short "near failure" clips (2–3 reps) are not used as evidence: the coach needs ≥ 4–5 reps to compare against.
+
+---
+
+## What is in git and what is not
+
+- **In git:** all code, tests, reports, experiment metrics, the slides, the written report, and videos of **us** (Yassine and Iheb).
+- **Not in git (kept on Yassine's laptop):** raw datasets (`data/raw/`, see [`data/README.md`](data/README.md)), trained checkpoints (`models/`), the full demo video `reports/final/AI_Workout_Coach_Demo.mp4`, the four-person clip `reports/final/deck/media/m3_multi.mp4`, and every clip of other people (public datasets, friends' videos), because this repository is public and we do not have the right to republish them. Rebuild them locally with the scripts below.
+
+---
+
+## How to run
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate                  # Windows
+pip install -r requirements.txt
+pip install -e .
+python -m pytest                        # 137 passed, 1 skipped (data tests skip without data/raw)
+```
+
+Spark also needs **Java 17** (`JAVA_HOME`) and Hadoop winutils on Windows (`HADOOP_HOME=C:\hadoop`). Scratch files go to `C:\awc_tmp`, not OneDrive. Details: [`docs/decisions.md`](docs/decisions.md).
+
+| Goal | Command |
+|---|---|
+| Live gym station | `python -m awc.station` (open the QR code on the iPhone) |
+| Analyse a recorded session | `python scripts/after_session.py --new` → `reports/sessions/<person>_<session>.md` |
+| Rep-counting evaluation | `python scripts/eval_rep_counting.py` → `reports/rep_counting.md` |
+| Test clips (Models 1–3) | `python scripts/eval_test_clips.py` → `reports/test_clips.md` |
+| Model 3 on labelled fatigue | `python scripts/analysis/m3_elshafei.py` → `reports/m3_elshafei.md` |
+| Model 3 on long public sets | `python scripts/analysis/m3_pushupbench.py` → `reports/m3_pushupbench.md` |
+| Train Model 1 | `python -m awc.training.train_m1 --arch transformer --inputs pose --augment` |
+| Demo video (2:02) | `python scripts/docs/build_final_video.py` → `reports/final/AI_Workout_Coach_Demo.mp4` |
+| Four-person Model 3 clip | `python scripts/docs/build_m3_grid.py` → `reports/final/deck/media/m3_multi.mp4` |
+| Written report (Word) | `cd scripts/docs/report && npm install && node build.js out.docx` |
+
+---
+
+## Reports index
+
+| Topic | File |
+|---|---|
+| Model 1 benchmark (CNN / LSTM / Transformer) | [`reports/m1_benchmark.md`](reports/m1_benchmark.md) |
+| Model 1 on real cameras (augmentation) | [`reports/m1_camera.md`](reports/m1_camera.md) |
+| Rep counting | [`reports/rep_counting.md`](reports/rep_counting.md) |
+| Models on our own recordings (RQ4) | [`reports/rq4_own.md`](reports/rq4_own.md) |
+| Model 2 benchmarks | [`reports/m2_benchmark.md`](reports/m2_benchmark.md), [`reports/m2_gym_windows.md`](reports/m2_gym_windows.md) |
+| Correct vs wrong test clips | [`reports/test_clips.md`](reports/test_clips.md) |
+| Model 3 learned models + NO-GO | [`reports/m3_v2.md`](reports/m3_v2.md), [`reports/m3_fatigue_presence.md`](reports/m3_fatigue_presence.md) |
+| Model 3 on labelled fatigue (Elshafei) | [`reports/m3_elshafei.md`](reports/m3_elshafei.md) |
+| Model 3 on long public sets | [`reports/m3_pushupbench.md`](reports/m3_pushupbench.md) |
+| AI-generated clips / short to-failure clips | [`reports/ai_gym_clips.md`](reports/ai_gym_clips.md), [`reports/to_failure.md`](reports/to_failure.md) |
+| Own data quality | [`reports/own_data_status.md`](reports/own_data_status.md) |
+
+## Data
+
+| Dataset | Used for | Size |
+|---|---|---|
+| [MM-Fit](https://mmfit.github.io) | Model 1, reps, Spark/Kafka | 21 sessions, 6,160 reps, 70.8 M sensor rows |
+| [EC3D](https://github.com/Jacoo-Zhao/3D-Pose-Based-Feedback-For-Physical-Exercises) | Model 2 | 371 reps, 8 mistake types |
+| Mendeley gym form data | Model 2 v2 | see `reports/m2_gym_windows.md` |
+| [Elshafei curls](https://zenodo.org/records/3698242) (CC BY 4.0) | Model 3 test (fresh vs fatigued) | 4 independent people |
+| PushUpBench / RepCount-A public clips | Model 1 + Model 3 false-alarm test | 12 long sets / 135 videos |
+| Our recordings | RQ4, demo | 22 sets, 2 people (Nov 10) |
+
+## Research questions
+
+1. **RQ1**: Does a model trained on public data recognise exercises and count reps on unseen people? → **Yes** (0.884, MAE 0.49).
+2. **RQ2**: Does heart rate detect fatigue better than movement alone? → **Not shown** (no gain on MM-Fit, HR missing in Elshafei fatigue sets).
+3. **RQ3**: Does a personal baseline warn earlier than a general model? → **Trend** (0.894 vs 0.840 on Elshafei, overlapping CIs).
+4. **RQ4**: Do the models still work on our own phone and watch? → **Partly** (Model 1 0.70; reps and coach yes; Model 2 limited).
+
+## Project structure
+
+```
+src/awc/          Python package: data loaders, features (skeleton, reps, kinematics),
+                  models (m1, m2, m3), training, streaming (Kafka), bigdata (Spark),
+                  coach (policy + voice), station (live web app)
+scripts/          evaluation, analysis and docs builders (video, slides, report)
+experiments/      one folder per run: config + metrics.json
+reports/          markdown reports, figures, final/ (slides, report, demo assets)
+docs/             plan, run-sheet, station / Kafka guides, readme images
+tests/            pytest suite
+data/, models/    not in git (see data/README.md)
+```
+
+---
+
+## Progress log (full history)
+
+<details>
+<summary>Every step from October to December, with numbers (click to open)</summary>
+
+
+### Steps
 
 The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.md](docs/PLAN.md), with a designed PDF in `reports/Implementation_Plan.pdf`. Cursor follows it with the rules in `.cursor/rules/awc.mdc`.
 
@@ -64,9 +274,14 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 | M3 F5 | Own data + coach on vl_v2 (rule) | ✅ Done · Nov 22, 2026 |
 | M3 F6 | Fix-round report (NO-GO) | ✅ Done · Nov 22, 2026 |
 | Final A | One-command session pipeline + quality check | ✅ Done · Nov 23, 2026 |
+| Final B | Model 1 on real cameras: camera augmentation, fallback, live model switch | ✅ Done · Dec 12, 2026 |
+| Final T | Test clips: Models 1–3 on correct vs wrong form + tempo control + demo videos | ✅ Done · Dec 12, 2026 |
 
 ### Log
 
+- **2026-12-13 · Final validation prep.** Model 3 four-person demo (`scripts/docs/build_m3_grid.py`); coach fixes: Stop never held back by the cooldown, "Good rep" no longer mutes a fatigue cue, fresh policy per set in the station; station shows a Model 3 card (bar per rep); rep counter ignores movements under 0.05 normalised range. Model 3 on labelled fatigue (Elshafei): 4/5 fatigued stopped, 0/8 fresh. 12 long PushUpBench sets: 0 stops. Final report, 18-slide deck, 2:02 demo video, run-sheet. Pytest **137 passed, 1 skipped**.
+- **2026-12-12 · Final round B (Model 1 on real cameras).** Camera-like augmentation in training only (`src/awc/features/augment.py`, `train_m1 --augment`): yaw up to ~70°, mirror, roll ±12°, scale, MediaPipe-like noise, tempo ×0.8–1.25. Transformer pose-only: MM-Fit unseen macro-F1 **0.836 → 0.884** (seed 43: 0.893); w20 MediaPipe window macro-F1 0.789 → 0.790; own sets set acc **0.70 → 0.70** [0.48, 0.85], own set macro-F1 **0.46 → 0.50** (rows now right). CNN: MM-Fit 0.785 → 0.840, w20 0.49 → 0.70, own 0.70 → 0.60 (more sets called rest). `non_activity` fallback chosen on MM-Fit val: helps one seed only (own 0.75), so it stays off. Live model switched to `m1_transformer_pose_aug` (station + demo). Report: `reports/m1_camera.md`. Own rep MAE still not measurable: `data/own_reps_verified.csv` is missing (all typed reps are the default 10).
+- **2026-12-12 · Test clips (correct vs wrong form).** Six public 10 s clips (curls, push-ups, squats × correct / wrong) in `data/raw/test_clips/`, labels `data/test_clips_labels.csv`. Model 1: 4/6 (plain and augmented, different misses). Reps: within ±1 on 6/6, MAE 0.5. Model 2 v2 ensemble: wrong clip scored below the correct one for curls (0.53 vs 0.11) and squats (0.63 vs 0.18), not push-ups (0.40 vs 0.81) → 2/3 pairs; **tempo control** (both clips resampled to the same rep rate) keeps 2/3, so Model 2 does not only react to speed. Model 3 rule: 0/6 false stops. n = 6: qualitative check, not a benchmark. Annotated videos `reports/final/demo/*.mp4` (squats also in exercise-button mode). `python scripts/eval_test_clips.py` → `reports/test_clips.md`. Fixed `demo_video.py` end-card crash on landscape videos; landscape overlay now shows `--banner`. Pytest **137 passed, 1 skipped**.
 - **2026-11-23 · Final round A.** `python scripts/after_session.py --new` imports a phone session if needed, runs pose, the manifest and the Spark rep table (velocity v2), then Model 1, Model 2 v2, the Model 3 speed rule and the coach. It writes `reports/sessions/<person>_<session>.md` and appends `data/interim/own_session_log.csv`. The end checklist flags an all-RPE-10 session: Model 3 cannot learn effort from it. Personal baseline is shown as N/3 days. Dashboard: `reports/own_data_status.md`. On the sessions already on disk, every eval exercise is still all RPE 10 (or has no RPE), so none are usable for Model 3, and the personal baseline is at most 1/3 days. Pytest **133 passed, 1 skipped**.
 - **2026-11-22 · Model 3 F3 across-set fix.** The across-set table counted set 1 against itself (every median 1.000) and mixed HR across sessions. Fixed: later sets start 4–8 % slower for shoulder press / curls / push-ups, but every 95 % CI (sessions bootstrap) includes 1.0, lowest p = 0.15. NO-GO unchanged. Test `tests/test_m3_across_set.py`.
 - **2026-11-22 · Model 3 v2 fix F6.** Report: Fix round **NO-GO** on MM-Fit; deliverables = clean velocity + protocol + rule coach + to-failure recording plan. Pytest **129 passed, 1 skipped**. `reports/m3_v2.md`.
@@ -127,107 +342,9 @@ The step-by-step work plan (3 weeks, one validation per week) is in [docs/PLAN.m
 - **2026-10-07 · Step 1.** Clean project structure, `awc` Python package, MM-Fit and EC3D loaders, data sanity tests, analysis scripts moved to `scripts/analysis/`; one-page overview in `reports/Project_Structure.pdf`.
 - **2026-10-07 · Step 0.** Validation presentation (`presentation/index.html`) and briefing (`reports/AI_Workout_Coach_Briefing.pdf`). First measurements on the real data, see *Results so far*.
 
----
 
-## How it works
-
-```
-Phone camera ──► skeleton (18 joints, MediaPipe)  ─┐
-Galaxy Watch 7 ─► heart rate + wrist motion  ───────┤  Kafka (live)
-                                                    ▼
-          Model 1: which exercise, where each rep starts/ends
-                                                    ▼
-          Model 2: is this rep good, or which mistake?
-                                                    ▼
-          Model 3: fatigue / injury risk vs your own history   ◄── Spark (session history)
-                                                    ▼
-               Voice: "Keep going" · "Slow down" · "Stop"
-```
-
-## Research questions
-
-1. **RQ1**: Does a model trained on public data recognize exercises and count reps on people it has never seen?
-2. **RQ2**: Does the watch's heart rate detect fatigue better than movement alone?
-3. **RQ3**: Does a personal baseline (your own past sessions) warn earlier than a general model? *(main contribution)*
-4. **RQ4**: Do the models still work on our own phone and watch?
-
-## Data
-
-| Dataset | Job | Size |
-|---|---|---|
-| [MM-Fit](https://mmfit.github.io) | Exercise, reps, heart rate | 21 sessions, 6,160 reps, 70.8 M sensor rows |
-| [EC3D](https://github.com/Jacoo-Zhao/3D-Pose-Based-Feedback-For-Physical-Exercises) | Good vs bad reps | 371 reps, 29,789 3D frames, 8 mistakes |
-| Our recordings | RQ4 / fatigue (later) | 2 people, 20 eval sets recorded Nov 10 (more weeks still to collect) |
-
-Download instructions: [data/README.md](data/README.md).
-
-## Project structure
-
-```
-.
-├── README.md              this file, updated at every step
-├── requirements.txt       Python dependencies
-├── pyproject.toml         makes src/awc installable, configures pytest
-├── data/
-│   ├── raw/               original datasets, never modified (not in git)
-│   │   ├── mm-fit/        w00 … w20
-│   │   ├── ec3d/          data_3D.pickle, data.pickle
-│   │   └── own_recordings/
-│   ├── interim/           synced + normalized streams (Parquet)
-│   └── processed/         model-ready windows and rep tensors
-├── src/awc/               the project's Python package
-│   ├── config.py          all paths and constants
-│   ├── data/              loaders: mmfit.py, ec3d.py, recordings.py
-│   ├── features/          sync, skeleton normalization, windows, rep segmentation
-│   ├── models/            m1_recognition.py, m2_form.py, m3_fatigue.py
-│   ├── training/          training loops
-│   ├── evaluation/        metrics and benchmarks
-│   ├── streaming/         Kafka producers and live consumer
-│   ├── bigdata/           Spark batch jobs
-│   └── coach/             live feedback (voice)
-├── scripts/analysis/      one-off analyses (dataset stats, baselines, camera angle)
-├── notebooks/             exploration notebooks
-├── experiments/           one folder per experiment: config + metrics
-├── models/                trained checkpoints (not in git)
-├── tests/                 sanity checks on data and code
-├── reports/               briefing PDF, figures, final report
-├── presentation/          validation web app (open index.html)
-└── docs/                  course documents and notes
-```
-
-## Setup
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-pip install -r requirements.txt
-pip install -e .                # makes `import awc` work everywhere
-python -m pytest                # data tests skip when data/raw is absent
-```
-
-Spark also needs **Java 17** (`JAVA_HOME`) and **Hadoop winutils** for Windows (`HADOOP_HOME=C:\hadoop`, with `bin\winutils.exe` and `bin\hadoop.dll`). Spark scratch files go to `C:\awc_tmp`, not into this OneDrive folder. Details are in `docs/decisions.md`.
-
-Week 1 demo, from the project root with the venv active:
-
-```bash
-python -m awc.bigdata.build_interim --sessions w00 --cores local[2]
-python -m awc.training.train_m1 --arch cnn --inputs both --quick
-python scripts/eval_rep_counting.py
-```
-
-## Results so far
-
-First measurements (quick tests, not final results):
-
-- **Fatigue is visible**: in 45 of 64 MM-Fit squat sets, the last reps are slower than the first ones.
-- **Rep counting from the skeleton** (early hip-height check): exact in 63/64 squat sets and 62/62 lunge sets.
-- **Model 1** (step 1.5, the real benchmark): transformer on pose + IMU, macro-F1 0.880 and accuracy 0.950 on MM-Fit people never seen in training. Table in `reports/m1_benchmark.md`.
-- **Rep counting** (exercise-specific signal, fixed 2026-10-24): macro MAE **0.49** reps per set across 616 sets (target 0.50). Lunges 0.02, squats 0.19, curls 0.46. Table in `reports/rep_counting.md`.
-- **Form mistakes on an unseen person** (random forest, train on 3 people, test on the 4th): squat 53 %, lunge 82 %, plank 90 % (chance 20–33 %). EC3D authors: 90.9 %.
-- **Camera angle**: squat mistakes are best recognized at about 45° in front (71 %), vs ~55 % from the front or the side.
-
-Reproduce with the scripts in `scripts/analysis/`.
+</details>
 
 ## Tools
 
-All free: Python, PyTorch, MediaPipe, Apache Kafka, Apache Spark, pandas, scikit-learn.
+All free: Python, PyTorch, MediaPipe, Apache Kafka, Apache Spark, pandas, scikit-learn, OpenCV.
