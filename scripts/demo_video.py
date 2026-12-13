@@ -325,6 +325,11 @@ def draw_landscape_overlay(frame, pose_px, state, scale):
     draw_text(d, (150, 158), state["sub"], font=font(15), fill=MUTED)
     draw_text(d, (150, 180), f"{state['fps']:.0f} fps on CPU", font=font(15), fill=MUTED)
     draw_text(d, (150, 202), "Model 1, camera only, last 3 s", font=font(15), fill=MUTED)
+    if state.get("banner"):
+        bw = d.textlength(state["banner"], font=font(18, True))
+        d.rounded_rectangle([W - bw - 48, 16, W - 16, 56], 12, fill=BG + (215,))
+        good = "= good" in state["banner"]
+        draw_text(d, (W - bw - 32, 24), state["banner"], font=font(18, True), fill=OK if good else STOP)
     if state.get("footer"):
         tw = d.textlength(state["footer"], font=font(17))
         d.rounded_rectangle([W - tw - 40, H - 46, W - 16, H - 14], 10, fill=BG + (205,))
@@ -580,7 +585,7 @@ def run(
     probs_s = None
     state = {
         "exercise": "non_activity", "conf": 0.0, "reps": 0, "sub": "warming up: 3 s of history needed",
-        "fps": 0.0, "footer": title, "decided": False, "rep_flash": False, "hr": None,
+        "fps": 0.0, "footer": title, "banner": banner, "decided": False, "rep_flash": False, "hr": None,
         "hr_start": None, "hr_end": None, "form_line": None, "pc_ts": None,
     }
     seg_start, seg_ex = None, None
@@ -597,9 +602,10 @@ def run(
 
     with vision.PoseLandmarker.create_from_options(options) as landmarker:
         while True:
-            ok, bgr = cap.read()
+            ok, frame_bgr = cap.read()
             if not ok:
                 break
+            bgr = frame_bgr  # keep the last good frame for the end card
             if frame_times is not None and index < len(frame_times):
                 pc_ts = frame_times[index]
                 ts = pc_ts - frame_times[0]
@@ -888,7 +894,7 @@ def main(argv=None):
     p.add_argument("video", nargs="?", default=None)
     p.add_argument("--own", default=None, help="person/session/set — own phone recording")
     p.add_argument("--out", default=None)
-    p.add_argument("--model", default="m1_transformer_pose")
+    p.add_argument("--model", default="m1_transformer_pose_aug", help="live default; old: m1_transformer_pose")
     p.add_argument("--side-by-side-model", default=None,
                    help="second model for side-by-side compare (use with --own)")
     p.add_argument("--truth-reps", type=int, default=None)

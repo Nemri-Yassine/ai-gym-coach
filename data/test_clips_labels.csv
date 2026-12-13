@@ -1,0 +1,7 @@
+clip,exercise,form,reps_truth,form_issue,view
+curls_10s_correct,bicep_curls,correct,2,,front-diagonal; slow tempo
+curls_10s_wrong,bicep_curls,wrong,6,body swing / momentum,front-diagonal; fast tempo
+pushups_10s_correct,pushups,correct,4,,side; ends on knees
+pushups_10s_wrong,pushups,wrong,6,head drops / short range,side; ends on knees
+squats_10s_correct,squats,correct,2,,side; arms held forward; slow tempo
+squats_10s_wrong,squats,wrong,6,half squats / knees forward,front-diagonal; fast tempo

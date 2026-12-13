@@ -1,0 +1,20 @@
+{
+  "clips": [
+    "curls_10s_correct",
+    "curls_10s_wrong",
+    "pushups_10s_correct",
+    "pushups_10s_wrong",
+    "squats_10s_correct",
+    "squats_10s_wrong"
+  ],
+  "m1_checkpoints": [
+    "m1_transformer_pose",
+    "m1_cnn_pose",
+    "m1_lstm_pose",
+    "m1_transformer_pose_aug",
+    "m1_transformer_pose_aug_s43",
+    "m1_cnn_pose_aug"
+  ],
+  "labels": "test_clips_labels.csv",
+  "git_commit": "2460ef8bdfc4168e3309b8a94422426d4dcaffa5"
+}

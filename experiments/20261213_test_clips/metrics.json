@@ -1,0 +1,659 @@
+{
+  "n_clips": 6,
+  "m1_clips_right": {
+    "m1_transformer_pose": 4,
+    "m1_cnn_pose": 3,
+    "m1_lstm_pose": 3,
+    "m1_transformer_pose_aug": 4,
+    "m1_transformer_pose_aug_s43": 4,
+    "m1_cnn_pose_aug": 3
+  },
+  "reps_exact": 3,
+  "reps_within_1": 6,
+  "reps_mae": 0.5,
+  "m2_pairs_ranked_right_raw": 2,
+  "m2_pairs_ranked_right_tempo_matched": 2,
+  "m2_absolute_right": 3,
+  "m2_absolute_unsure": 2,
+  "m3_false_stops": 0,
+  "pairs": {
+    "bicep_curls": {
+      "rate_correct_reps_per_s": 0.199,
+      "rate_wrong_reps_per_s": 0.598,
+      "p_correct_raw": [
+        0.53,
+        0.11
+      ],
+      "ranked_right_raw": true,
+      "p_correct_tempo_matched": [
+        0.71,
+        0.186
+      ],
+      "ranked_right_tempo_matched": true
+    },
+    "pushups": {
+      "rate_correct_reps_per_s": 0.399,
+      "rate_wrong_reps_per_s": 0.598,
+      "p_correct_raw": [
+        0.4,
+        0.808
+      ],
+      "ranked_right_raw": false,
+      "p_correct_tempo_matched": [
+        0.536,
+        0.704
+      ],
+      "ranked_right_tempo_matched": false
+    },
+    "squats": {
+      "rate_correct_reps_per_s": 0.199,
+      "rate_wrong_reps_per_s": 0.598,
+      "p_correct_raw": [
+        0.628,
+        0.178
+      ],
+      "ranked_right_raw": true,
+      "p_correct_tempo_matched": [
+        0.702,
+        0.197
+      ],
+      "ranked_right_tempo_matched": true
+    }
+  },
+  "clips": {
+    "curls_10s_correct": {
+      "exercise": "bicep_curls",
+      "form": "correct",
+      "reps_truth": 2,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.963,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.8,
+          "window_votes": [
+            "non_activity",
+            "bicep_curls",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.2,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "lunges",
+            "non_activity",
+            "bicep_curls"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.2,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        }
+      },
+      "reps_counted": 2,
+      "reps_abs_err": 0,
+      "m2_p_correct": 0.53,
+      "m2_windows": [
+        0.542,
+        0.688,
+        0.223,
+        0.669
+      ],
+      "m2_verdict": "unsure",
+      "m2_verdict_right": null,
+      "vl_v2": [
+        -0.143,
+        0.143
+      ],
+      "m3_rule_stop": false
+    },
+    "curls_10s_wrong": {
+      "exercise": "bicep_curls",
+      "form": "wrong",
+      "reps_truth": 6,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.943,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls",
+            "bicep_curls"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "bicep_curls",
+          "correct": true,
+          "share_rest_windows": 0.6,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "bicep_curls",
+            "non_activity",
+            "bicep_curls"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        }
+      },
+      "reps_counted": 5,
+      "reps_abs_err": 1,
+      "m2_p_correct": 0.11,
+      "m2_windows": [
+        0.11,
+        0.111,
+        0.107,
+        0.108,
+        0.112
+      ],
+      "m2_verdict": "check form",
+      "m2_verdict_right": true,
+      "vl_v2": [
+        -0.053,
+        0.0,
+        0.0,
+        -0.012,
+        -0.003
+      ],
+      "m3_rule_stop": false
+    },
+    "pushups_10s_correct": {
+      "exercise": "pushups",
+      "form": "correct",
+      "reps_truth": 4,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.93,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        }
+      },
+      "reps_counted": 3,
+      "reps_abs_err": 1,
+      "m2_p_correct": 0.4,
+      "m2_windows": [
+        0.506,
+        0.394,
+        0.3
+      ],
+      "m2_verdict": "unsure",
+      "m2_verdict_right": null,
+      "vl_v2": [
+        0.0,
+        -0.16,
+        0.005
+      ],
+      "m3_rule_stop": false
+    },
+    "pushups_10s_wrong": {
+      "exercise": "pushups",
+      "form": "wrong",
+      "reps_truth": 6,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.841,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "situps",
+          "correct": false,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "situps",
+            "situps",
+            "situps",
+            "situps",
+            "situps"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "pushups",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups",
+            "pushups"
+          ]
+        }
+      },
+      "reps_counted": 5,
+      "reps_abs_err": 1,
+      "m2_p_correct": 0.808,
+      "m2_windows": [
+        0.843,
+        0.824,
+        0.786,
+        0.777
+      ],
+      "m2_verdict": "good",
+      "m2_verdict_right": false,
+      "vl_v2": [
+        -0.053,
+        0.0,
+        -0.097,
+        0.154,
+        -0.027
+      ],
+      "m3_rule_stop": false
+    },
+    "squats_10s_correct": {
+      "exercise": "squats",
+      "form": "correct",
+      "reps_truth": 2,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.86,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "tricep_extensions",
+          "correct": false,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "tricep_extensions",
+            "tricep_extensions",
+            "tricep_extensions",
+            "tricep_extensions",
+            "tricep_extensions"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "squats",
+          "correct": true,
+          "share_rest_windows": 0.8,
+          "window_votes": [
+            "non_activity",
+            "squats",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "squats",
+          "correct": true,
+          "share_rest_windows": 0.0,
+          "window_votes": [
+            "squats",
+            "squats",
+            "squats",
+            "squats",
+            "squats"
+          ]
+        }
+      },
+      "reps_counted": 2,
+      "reps_abs_err": 0,
+      "m2_p_correct": 0.628,
+      "m2_windows": [
+        0.635,
+        0.619,
+        0.698,
+        0.559
+      ],
+      "m2_verdict": "good",
+      "m2_verdict_right": true,
+      "vl_v2": [
+        -0.476,
+        0.476
+      ],
+      "m3_rule_stop": false
+    },
+    "squats_10s_wrong": {
+      "exercise": "squats",
+      "form": "wrong",
+      "reps_truth": 6,
+      "pct_detected": 1.0,
+      "mean_visibility": 0.927,
+      "m1": {
+        "m1_transformer_pose": {
+          "vote": "squats",
+          "correct": true,
+          "share_rest_windows": 0.2,
+          "window_votes": [
+            "non_activity",
+            "squats",
+            "squats",
+            "squats",
+            "squats"
+          ]
+        },
+        "m1_cnn_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_lstm_pose": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_transformer_pose_aug_s43": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        },
+        "m1_cnn_pose_aug": {
+          "vote": "non_activity",
+          "correct": false,
+          "share_rest_windows": 1.0,
+          "window_votes": [
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity",
+            "non_activity"
+          ]
+        }
+      },
+      "reps_counted": 6,
+      "reps_abs_err": 0,
+      "m2_p_correct": 0.178,
+      "m2_windows": [
+        0.181,
+        0.174,
+        0.163,
+        0.174,
+        0.198
+      ],
+      "m2_verdict": "check form",
+      "m2_verdict_right": true,
+      "vl_v2": [
+        0.014,
+        -0.031,
+        0.0,
+        0.031,
+        0.024,
+        -0.224
+      ],
+      "m3_rule_stop": false
+    }
+  }
+}
