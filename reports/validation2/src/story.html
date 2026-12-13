@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Workout Coach · Week 1, step by step</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+/* Calm reading layout: one step per block, a colour per step, large text and short lines. */
+:root{--ink:#1A2430;--muted:#5A6875;--line:#DDE3E9;--paper:#FCFCFA;
+  --c1:#1E4BD2;--c2:#0E8A6A;--c3:#7A4FD0;--c4:#C2620C;--c5:#C8323A;--c6:#0F7FA8;--c7:#2F7D32;--c8:#A3367E;--cx:#56646F}
+@page{size:A4;margin:16mm 17mm 18mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--paper);color:var(--ink);font:12.4pt/1.6 "Public Sans","Segoe UI",Arial,sans-serif}
+.cover{padding:6mm 0 4mm;border-bottom:2px solid var(--line);margin-bottom:6mm}
+.cover h1{font:900 30pt/1 "Archivo",Arial,sans-serif;font-stretch:70%;text-transform:uppercase;margin:0 0 3mm;color:var(--ink)}
+.cover h1 b{color:var(--c1)}
+.cover p{margin:0;color:var(--muted);font-size:12pt}
+.legend{display:flex;gap:4mm;margin-top:4mm;flex-wrap:wrap;font-size:10.5pt}
+.legend span{padding:1mm 3mm;border-radius:2mm;font-weight:700}
+.step{break-inside:avoid;margin:0 0 6mm;padding:4mm 5mm 4mm 6mm;border-left:2.2mm solid var(--c);background:#FFFFFF;border-radius:0 3mm 3mm 0;box-shadow:0 0 0 1px var(--line)}
+.step h2{margin:0 0 2.5mm;font:900 17pt/1.1 "Archivo",Arial,sans-serif;font-stretch:78%;text-transform:uppercase;color:var(--c)}
+.step h2 small{display:block;font:700 9pt "Public Sans",Arial,sans-serif;letter-spacing:.12em;color:var(--muted);margin-bottom:1mm}
+ul,ol{margin:1mm 0 1mm;padding-left:6mm}
+li{margin:1.2mm 0}
+.tag{display:inline-block;font:700 9.5pt "Public Sans",Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.4mm 2.2mm;border-radius:1.5mm;margin-right:1.5mm;vertical-align:1pt}
+.had{background:#E6ECF8;color:#1E4BD2} .did{background:#FBEEDC;color:#B05A08} .got{background:#E2F3EA;color:#1B7A4B} .why{background:#F1E9FA;color:#6C42B8} .prob{background:#FBE5E6;color:#B42A31}
+b{font-weight:700}
+.big{font-weight:700;color:var(--c)}
+table{border-collapse:collapse;width:100%;margin:2mm 0;font-size:11.5pt}
+th,td{border-bottom:1px solid var(--line);padding:1.8mm 2.5mm;text-align:left;vertical-align:top}
+th{font-size:9.5pt;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.extra{margin-top:8mm;padding-top:4mm;border-top:2px solid var(--line)}
+.extra > h2{font:900 20pt/1 "Archivo",Arial,sans-serif;font-stretch:72%;text-transform:uppercase;margin:0 0 5mm;color:var(--cx)}
+.end{margin-top:6mm;text-align:center;color:var(--muted);font-size:11pt}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Week 1, <b>step by step</b></h1>
+  <p>AI Workout Coach · what we had, what we did, what we got. Short and simple.</p>
+  <div class="legend"><span class="tag had">what we had</span><span class="tag did">what we did</span><span class="tag got">what we got</span><span class="tag why">why</span><span class="tag prob">problem</span></div>
+</div>
+
+<div class="step" style="--c:var(--c1)">
+  <h2><small>STEP 1</small>The dataset</h2>
+  <p><span class="tag had">had</span>The <b>MM-Fit</b> dataset. <b>10 people</b>, <b>21 workout sessions</b>, <b>10 exercises</b>.</p>
+  <p>One session = <b>4 separate files</b>:</p>
+  <ul>
+    <li>the <b>skeleton</b> from the camera: 18 body points, <span class="big">30 times per second</span></li>
+    <li>the <b>watch movement</b>: <span class="big">100 times per second</span></li>
+    <li>the <b>heart rate</b>: about <span class="big">1 time per second</span></li>
+    <li>the <b>labels</b>: where each set starts and ends, which exercise, how many reps</li>
+  </ul>
+  <p><span class="tag prob">problem</span>The 4 files don't have the same speed, so they don't line up.</p>
+</div>
+
+<div class="step" style="--c:var(--c2)">
+  <h2><small>STEP 2</small>Spark: one clock for everything</h2>
+  <p><b>The key idea:</b> every file has a column called <b>frame</b>, the number of the video image. Frame 100 in the skeleton file is the same moment as frame 100 in the watch file.</p>
+  <p><span class="tag did">did</span><b>How we split the work:</b> we gave Spark the list of the 21 sessions. Spark <b>groups the data by session</b> and runs the same small function on each one, <b>at the same time on different CPU cores</b>. One session = one task.</p>
+  <p><b>What the function does for one session:</b></p>
+  <ol>
+    <li>takes the skeleton, <b>one row per frame</b></li>
+    <li>adds the watch movement: about 3 watch readings fall on each frame, so it <b>takes their average</b></li>
+    <li>adds the heart rate: it <b>fills the gap between two readings</b></li>
+    <li>if no heart rate exists nearby, it <b>marks it as missing</b> and does not invent a value</li>
+    <li>adds the label: which exercise this frame belongs to</li>
+  </ol>
+  <p><span class="tag got">got</span>One big table, <b>one row per frame</b>: <span class="big">1,460,366 rows</span>, saved as a Parquet file.</p>
+  <p><span class="tag why">why Spark</span>The sessions don't depend on each other, so they run in parallel. <b>1 core: 58 s · 2 cores: 41 s · 4 cores: 37 s.</b></p>
+</div>
+
+<div class="step" style="--c:var(--c3)">
+  <h2><small>STEP 3</small>Making all people look the same</h2>
+  <p><span class="tag prob">problem</span>A tall person near the camera and a small person far away give very different numbers.</p>
+  <p><span class="tag did">did</span>For every skeleton:</p>
+  <ol>
+    <li>we put the <b>hips at the centre</b>, point (0, 0)</li>
+    <li>we <b>divide by the length of the body</b> (from neck to hips)</li>
+  </ol>
+  <p><span class="tag got">got</span>The model sees <b>the movement only</b>, not the person or where the camera is.</p>
+</div>
+
+<div class="step" style="--c:var(--c4)">
+  <h2><small>STEP 4</small>Cutting the table into small pieces</h2>
+  <p><span class="tag did">did</span>We cut the table into pieces of <span class="big">3 seconds</span> (<b>90 frames</b>: the camera takes 30 images per second, so 3 × 30 = 90). Each new piece starts 1.5 s after the previous one, so they overlap by half.</p>
+  <p><span class="tag why">why 3 s</span>It holds <b>1 or 2 reps</b>, enough to recognize the exercise.</p>
+  <p><span class="tag got">got</span><span class="big">32,421 pieces</span>, each with its exercise label.</p>
+  <p><b>How we split them for the model: by person</b> (the official MM-Fit split):</p>
+  <ul>
+    <li><b>train</b>: the model learns from these people</li>
+    <li><b>validation</b>: to choose when to stop training</li>
+    <li><b>test</b>: <b>people the model never saw</b>, which is our real score</li>
+  </ul>
+</div>
+
+<div class="step" style="--c:var(--c5)">
+  <h2><small>STEP 5</small>Model 1: which exercise?</h2>
+  <p><b>Input:</b> one 3-second piece. <b>Output:</b> the exercise (10 exercises + "no exercise").</p>
+  <p><span class="tag did">did</span>We tried <b>3 types of network</b> (CNN, LSTM, Transformer) and <b>3 kinds of input</b> (camera only, watch only, both). That's <b>9 trainings</b>.</p>
+  <p><span class="tag got">got</span>The best is the <b>Transformer with camera + watch</b>: a score of <span class="big">0.880</span> on new people (target 0.85).</p>
+</div>
+
+<div class="step" style="--c:var(--c6)">
+  <h2><small>STEP 6</small>Counting the reps</h2>
+  <p><b>This one is not a neural network.</b> It follows <b>one body part</b> and counts its ups and downs:</p>
+  <ul>
+    <li>squats, lunges, push-ups: the <b>ankles compared to the hips</b></li>
+    <li>curls and raises: <b>each wrist compared to its shoulder</b></li>
+  </ul>
+  <p><span class="tag prob">bug found</span>Lunges and curls alternate left and right, and the first version counted <b>half</b> the reps.</p>
+  <p><span class="tag got">after the fix</span>Average error: <span class="big">1.35 → 0.49 reps</span> per set.</p>
+</div>
+
+<div class="step" style="--c:var(--c7)">
+  <h2><small>STEP 7</small>Test on real videos</h2>
+  <p><span class="tag did">did</span>Everything on <b>public gym videos</b>, new people and new cameras. Frame by frame, using only the past, like live:</p>
+  <ol>
+    <li><b>MediaPipe</b> finds the skeleton</li>
+    <li><b>Model 1</b> names the exercise every <b>0.1 s</b> (100 milliseconds)</li>
+    <li>the <b>counter</b> counts the reps</li>
+  </ol>
+  <p><span class="tag got">got</span>Squats, push-ups, sit-ups and jumping jacks are all recognized, every count is <b>within 1 rep</b>, and it runs at <span class="big">60–70 images per second</span>. Live video needs 30, so it's fast enough.</p>
+</div>
+
+<div class="step" style="--c:var(--c8)">
+  <h2><small>STEP 8</small>Our own data</h2>
+  <p><span class="tag did">built</span>A <b>phone app</b> that films each set and records the <b>watch heart rate</b> on the same clock.</p>
+  <p><span class="tag why">why</span>Model 3 needs <b>the same person over many sessions</b>, with heart rate. No public dataset has that.</p>
+</div>
+
+<div class="extra">
+  <h2>Your questions from tonight</h2>
+
+  <div class="step" style="--c:var(--cx)">
+    <h2><small>QUESTION</small>What is a frame?</h2>
+    <p>A <b>frame</b> is <b>one image of the video</b>. The camera records <b>30 images per second</b>: 1 s = 30 frames, 3 s = <b>90 frames</b>.</p>
+    <p>For each image we have one skeleton, which means <b>one row</b> in the table. A 3-second piece is <b>90 skeletons in a row</b>, like a very short movie.</p>
+  </div>
+
+  <div class="step" style="--c:var(--cx)">
+    <h2><small>QUESTION</small>Why does the counting start late in the video?</h2>
+    <p>Three delays add up at the start:</p>
+    <ol>
+      <li><b>3 s</b> to fill the window: Model 1 needs 3 seconds before its first answer</li>
+      <li><b>2 s</b> to confirm the exercise: the same answer must stay first for 2 seconds, which stops "standing up" from being read as a squat</li>
+      <li>a rep is counted <b>only when it is finished</b>: the movement must come back first</li>
+    </ol>
+    <p><span class="tag got">result</span>About <b>5 seconds</b> before the first number. Then the counter <b>goes back</b> and counts the reps from those 5 seconds, so it <b>jumps to 3 or 4</b>. After that, each rep appears about <b>half a second</b> after it ends.</p>
+    <p><span class="tag why">why</span>We chose to be <b>sure of the exercise</b> before counting, rather than count fast and count wrong.</p>
+  </div>
+
+  <div class="step" style="--c:var(--cx)">
+    <h2><small>QUESTION</small>How does it confirm past reps, and can it fail?</h2>
+    <p><b>How:</b> it <b>saves every skeleton</b>. Once the exercise is known, it follows the right body part from the start of the movement, smooths it, and counts the "hills". A hill counts only if it is <b>big enough</b>, <b>at least 0.6 s after the previous one</b>, and part of a <b>regular</b> pattern. The number <b>never goes down</b>.</p>
+    <table>
+      <tr><th>It can fail when…</th><th>Result</th></tr>
+      <tr><td>the look-back starts a bit too early and catches the setup movement</td><td><b>+1 rep</b></td></tr>
+      <tr><td>a rep is small or half done</td><td>rep missed</td></tr>
+      <tr><td>two reps are less than 0.6 s apart</td><td>counted as one</td></tr>
+      <tr><td>the body is hidden or out of the image</td><td>a rep can be lost</td></tr>
+      <tr><td>Model 1 picks the wrong exercise</td><td>wrong body part, wrong count</td></tr>
+    </table>
+    <p><span class="tag got">measured</span>About <b>0.5 rep</b> off per set on MM-Fit. The 4 demo videos: 15/14, 20/19, 12/11, 26/26, so most often <b>one extra</b>, probably from the setup movement at the start.</p>
+  </div>
+</div>
+
+<p class="end">Good night. Week 1 is done and measured.</p>
+</body>
+</html>

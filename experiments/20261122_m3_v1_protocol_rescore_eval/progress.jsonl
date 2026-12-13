@@ -1,0 +1,9 @@
+{"t": "2026-11-22T11:47:12", "elapsed_s": 9.7, "phase": "evaluate", "unit": "B1", "val_macro_ew_auc": 0.6643387958093839}
+{"t": "2026-11-22T11:47:19", "elapsed_s": 16.4, "phase": "evaluate", "unit": "B1-trend", "val_macro_ew_auc": 0.5278222635207929}
+{"t": "2026-11-22T11:47:26", "elapsed_s": 23.4, "phase": "evaluate", "unit": "B2", "val_macro_ew_auc": 0.3776807261366084}
+{"t": "2026-11-22T11:47:34", "elapsed_s": 31.0, "phase": "evaluate", "unit": "B3", "val_macro_ew_auc": 0.3901443654384831}
+{"t": "2026-11-22T11:47:41", "elapsed_s": 38.1, "phase": "evaluate", "unit": "B4", "val_macro_ew_auc": 0.4322200226244344}
+{"t": "2026-11-22T11:47:48", "elapsed_s": 45.0, "phase": "evaluate", "unit": "B5", "val_macro_ew_auc": 0.401168255763844}
+{"t": "2026-11-22T11:47:54", "elapsed_s": 51.8, "phase": "evaluate", "unit": "C-ex", "val_macro_ew_auc": 0.62890756302521}
+{"t": "2026-11-22T11:48:01", "elapsed_s": 58.0, "phase": "evaluate", "unit": "C-ex-leaky", "val_macro_ew_auc": 0.3827675204697264}
+{"t": "2026-11-22T11:48:07", "elapsed_s": 64.6, "phase": "evaluate", "unit": "C-pos", "val_macro_ew_auc": 0.6066303059685412}

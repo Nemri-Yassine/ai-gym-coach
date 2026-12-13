@@ -1,0 +1,6 @@
+{"t": "2026-11-22T11:34:36", "elapsed_s": 0.4, "phase": "train", "unit": "B1", "risk_auc": 0.7506381404525556}
+{"t": "2026-11-22T11:34:50", "elapsed_s": 14.7, "phase": "train", "unit": "B2", "risk_auc": 0.7289578066876298}
+{"t": "2026-11-22T11:35:02", "elapsed_s": 26.3, "phase": "train", "unit": "B3", "risk_auc": 0.688541217091066}
+{"t": "2026-11-22T11:35:13", "elapsed_s": 37.1, "phase": "train", "unit": "B4", "risk_auc": 0.640992046365374}
+{"t": "2026-11-22T11:35:23", "elapsed_s": 47.8, "phase": "train", "unit": "B5", "risk_auc": 0.7599317672688409}
+{"t": "2026-11-22T11:35:25", "elapsed_s": 49.2, "phase": "controls", "unit": "controls"}

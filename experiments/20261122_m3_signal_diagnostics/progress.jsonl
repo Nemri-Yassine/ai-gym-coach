@@ -1,0 +1,10 @@
+{"t": "2026-11-22T13:20:33", "elapsed_s": 1.2, "phase": "plots", "unit": "bicep_curls", "n_plots": 6}
+{"t": "2026-11-22T13:20:34", "elapsed_s": 2.3, "phase": "plots", "unit": "dumbbell_rows", "n_plots": 12}
+{"t": "2026-11-22T13:20:35", "elapsed_s": 3.2, "phase": "plots", "unit": "dumbbell_shoulder_press", "n_plots": 18}
+{"t": "2026-11-22T13:20:36", "elapsed_s": 4.1, "phase": "plots", "unit": "jumping_jacks", "n_plots": 24}
+{"t": "2026-11-22T13:20:37", "elapsed_s": 5.0, "phase": "plots", "unit": "lateral_shoulder_raises", "n_plots": 30}
+{"t": "2026-11-22T13:20:38", "elapsed_s": 5.9, "phase": "plots", "unit": "lunges", "n_plots": 36}
+{"t": "2026-11-22T13:20:39", "elapsed_s": 7.0, "phase": "plots", "unit": "pushups", "n_plots": 42}
+{"t": "2026-11-22T13:20:40", "elapsed_s": 8.0, "phase": "plots", "unit": "situps", "n_plots": 48}
+{"t": "2026-11-22T13:20:41", "elapsed_s": 8.9, "phase": "plots", "unit": "squats", "n_plots": 54}
+{"t": "2026-11-22T13:20:42", "elapsed_s": 9.8, "phase": "plots", "unit": "tricep_extensions", "n_plots": 60}

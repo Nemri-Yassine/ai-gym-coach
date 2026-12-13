@@ -1,0 +1,4 @@
+C:\Users\yassi\OneDrive\Bureau\projet DL BIG DATA\src\awc\streaming\hr_producer.py:71: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  producer = make_producer(bootstrap)
+C:\Users\yassi\OneDrive\Bureau\projet DL BIG DATA\src\awc\streaming\hr_producer.py:71: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  producer = make_producer(bootstrap)

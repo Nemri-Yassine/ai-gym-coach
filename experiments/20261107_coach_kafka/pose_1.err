@@ -1,0 +1,9 @@
+C:\Users\yassi\OneDrive\Bureau\projet DL BIG DATA\src\awc\streaming\pose_producer.py:78: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  producer = make_producer(bootstrap)
+C:\Users\yassi\OneDrive\Bureau\projet DL BIG DATA\src\awc\streaming\pose_producer.py:78: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  producer = make_producer(bootstrap)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1794057918.355629   33796 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1794057918.384692    2200 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1794057918.429045   19488 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
